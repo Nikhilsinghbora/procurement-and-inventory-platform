@@ -1,0 +1,106 @@
+# Compose file format 2.4: works with legacy docker-compose 1.25+ and Docker Compose v2.
+version: "2.4"
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://apex:apex@postgres:5432/apex
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@apex.local}
+  BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set BOOTSTRAP_ADMIN_PASSWORD in .env}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-apex}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-apex-minio-secret}
+  S3_BUCKET: apex-documents
+  STORAGE_BACKEND: s3
+  # Dev: outbound RFQ emails are caught by Mailpit (http://localhost:8025). Point SMTP_* at the
+  # real mail server once Apex chooses a provider.
+  EMAIL_BACKEND: ${EMAIL_BACKEND:-smtp}
+  SMTP_HOST: ${SMTP_HOST:-mailpit}
+  SMTP_PORT: ${SMTP_PORT:-1025}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+  EMAIL_FROM: ${EMAIL_FROM:-procurement@apex.local}
+  INBOUND_WEBHOOK_SECRET: ${INBOUND_WEBHOOK_SECRET:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: apex
+      POSTGRES_PASSWORD: apex
+      POSTGRES_DB: apex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apex"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    # Dev mail catcher for RFQ emails and reminders.
+    image: axllent/mailpit:v1.21
+    ports: ["8025:8025"]
+
+  minio:
+    # S3-compatible storage for supplier documents, quotations, invoices and QC evidence.
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-apex}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-apex-minio-secret}
+    volumes:
+      - miniodata:/data
+    ports: ["9001:9001"]
+
+  api:
+    build: ./backend
+    environment:
+      <<: *backend-env
+      SEED_DEMO: ${SEED_DEMO:-false}
+    command: >
+      sh -c "alembic upgrade head &&
+             if [ \"$$SEED_DEMO\" = \"true\" ]; then python -m scripts.seed --demo; else python -m scripts.seed; fi &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["8000:8000"]
+
+  worker:
+    build: ./backend
+    environment: *backend-env
+    command: celery -A app.worker.celery_app worker --loglevel=info
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  beat:
+    # Scheduler: closes demand-collection windows (every minute), RFQ follow-ups (15 min).
+    build: ./backend
+    environment: *backend-env
+    command: celery -A app.worker.celery_app beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      redis: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    environment:
+      API_ORIGIN: http://api:8000
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:
+  miniodata:

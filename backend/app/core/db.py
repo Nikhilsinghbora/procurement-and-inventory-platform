@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import get_settings
+from app.core.config import get_settings, uses_transaction_pooler
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -18,7 +18,20 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+def engine_kwargs(url: str) -> dict:
+    s = get_settings()
+    kw: dict = {"pool_pre_ping": True}
+    if url.startswith("postgresql"):
+        kw.update(pool_size=s.db_pool_size, max_overflow=s.db_max_overflow, pool_recycle=1800)
+        if uses_transaction_pooler(url, s.db_transaction_pooler):
+            # psycopg prepares statements after 5 runs; a transaction pooler may hand the next
+            # query to another server connection where that statement doesn't exist.
+            kw["connect_args"] = {"prepare_threshold": None}
+    return kw
+
+
+_url = get_settings().database_url
+engine = create_engine(_url, **engine_kwargs(_url))
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

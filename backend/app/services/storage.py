@@ -27,6 +27,7 @@ class LocalStorage:
 class S3Storage:
     def __init__(self):
         import boto3
+        from botocore.config import Config
 
         s = get_settings()
         self.bucket = s.s3_bucket
@@ -36,11 +37,16 @@ class S3Storage:
             aws_access_key_id=s.s3_access_key,
             aws_secret_access_key=s.s3_secret_key,
             region_name=s.s3_region,
+            config=Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "path" if s.s3_force_path_style else "auto"},
+            ),
         )
-        try:
-            self.client.head_bucket(Bucket=self.bucket)
-        except Exception:  # noqa: BLE001 - create on first use (MinIO dev)
-            self.client.create_bucket(Bucket=self.bucket)
+        if s.s3_create_bucket:
+            try:
+                self.client.head_bucket(Bucket=self.bucket)
+            except Exception:  # noqa: BLE001 - create on first use (MinIO dev)
+                self.client.create_bucket(Bucket=self.bucket)
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
         self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)

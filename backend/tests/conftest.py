@@ -14,9 +14,14 @@ TEST_DB = os.environ.get("TEST_DATABASE_URL")
 if not TEST_DB:
     pytest.exit("TEST_DATABASE_URL is not set", returncode=2)
 os.environ["DATABASE_URL"] = TEST_DB
+os.environ["MIGRATION_DATABASE_URL"] = TEST_DB  # never migrate a real DB from .env
 os.environ["CELERY_EAGER"] = "true"
 os.environ["EMAIL_BACKEND"] = "log"
 os.environ["INBOUND_WEBHOOK_SECRET"] = "test-webhook-secret"
+# A real .env (Supabase storage, Gemini key) must never leak into tests.
+os.environ["STORAGE_BACKEND"] = "local"
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["REDIS_URL"] = "redis://localhost:6379/15"
 os.environ.setdefault(
     "STORAGE_DIR", os.path.join(os.path.dirname(__file__), "..", "var", "test-uploads")
 )

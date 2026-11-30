@@ -1,0 +1,117 @@
+# Render Blueprint: Apex backend (API + Celery worker + Celery beat + Key Value/Redis).
+# Database and file storage are Supabase (Postgres + Storage); the frontend is on Vercel.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo. Values marked `sync: false`
+# are asked for once at creation (paste them there, never into code). See docs/deploy.md.
+
+envVarGroups:
+  - name: apex-backend
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INBOUND_WEBHOOK_SECRET
+        generateValue: true
+      # Supabase Postgres. App: transaction pooler (port 6543). Migrations: session pooler (5432).
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      # Supabase Storage through its S3-compatible endpoint (bucket is private, created upfront).
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: apex-documents
+      - key: S3_CREATE_BUCKET
+        value: "false"
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      # Demo users share a published password: keep false on anything reachable by outsiders.
+      - key: SEED_DEMO
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Outbound email is only logged until Apex picks a mail provider (then set smtp + SMTP_*).
+      - key: EMAIL_BACKEND
+        value: log
+
+services:
+  - type: web
+    name: apex-api
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    preDeployCommand: >-
+      alembic upgrade head &&
+      if [ "$SEED_DEMO" = "true" ]; then python -m scripts.seed --demo; else python -m scripts.seed; fi
+    autoDeploy: true
+    envVars:
+      - fromGroup: apex-backend
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: apex-redis
+          property: connectionString
+
+  - type: worker
+    name: apex-worker
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    autoDeploy: true
+    envVars:
+      - fromGroup: apex-backend
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: apex-redis
+          property: connectionString
+
+  # Exactly one scheduler instance: collection windows, RFQ/receipt follow-ups, daily ratings.
+  - type: worker
+    name: apex-beat
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.worker.celery_app beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    autoDeploy: true
+    envVars:
+      - fromGroup: apex-backend
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: apex-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: apex-redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: noeviction  # Celery queues must never be evicted
+    ipAllowList: []  # internal network only

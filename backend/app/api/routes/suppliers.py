@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import DB, require
 from app.core.rbac import P
@@ -68,7 +69,12 @@ def list_suppliers(
             )
         )
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
-    items = db.scalars(stmt.order_by(Supplier.legal_name).limit(limit).offset(offset)).all()
+    items = db.scalars(
+        stmt.options(selectinload(Supplier.contacts), selectinload(Supplier.materials))
+        .order_by(Supplier.legal_name)
+        .limit(limit)
+        .offset(offset)
+    ).all()
     return Page(items=items, total=total, limit=limit, offset=offset)
 
 

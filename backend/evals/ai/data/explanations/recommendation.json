@@ -1,0 +1,88 @@
+{
+  "_doc": "Compact recommendation scenarios. evals/ai/fixtures.py turns each into candidate rows shaped exactly like recommendations.candidates() output, then runs the production _score -> build_options -> _risks pipeline and assembles the facts dict exactly as recommendations.recommend() does. Dates are relative to the day the eval runs (valid_in_days, required_in_days). `required_mentions` adds checks on top of the automatic ones (top option's supplier codes and total value).",
+  "fixtures": [
+    {
+      "id": "R01", "title": "Normal: three single-source options, mixed ratings",
+      "material": "STL-EN8-32 MS Round Bar EN8 32mm", "uom": "kg", "need": 2000,
+      "required_in_days": 20, "scenario": "NORMAL",
+      "reasons": ["Normal priority: price and terms weighted most"],
+      "candidates": [
+        {"code": "SUP-0001", "qty": 2000, "price": 68.5, "tax": 18, "freight": 2500, "days": 7, "pay_days": 30, "complies": true, "perf": {"grade": "A", "score": "91.20", "delivery": "95.00", "quality": "98.50"}},
+        {"code": "SUP-0004", "qty": 2000, "price": 66.9, "tax": 18, "freight": 6000, "days": 12, "pay_days": 15, "complies": true, "perf": {"grade": "B", "score": "76.40", "delivery": "82.00", "quality": "96.00"}},
+        {"code": "SUP-0007", "qty": 2500, "price": 70.0, "tax": 18, "freight": 0, "days": 5, "pay_days": 45, "complies": true, "new_supplier": true}
+      ]
+    },
+    {
+      "id": "R02", "title": "Urgent: fast but expensive vs cheap but slow",
+      "material": "BRG-6205ZZ Ball Bearing 6205 ZZ", "uom": "nos", "need": 500,
+      "required_in_days": 3, "scenario": "URGENT",
+      "reasons": ["Urgent requisition(s): MR-2026-0412", "Required by within 3 days"],
+      "candidates": [
+        {"code": "SUP-0002", "qty": 500, "price": 145, "tax": 18, "freight": 0, "days": 2, "pay_days": 0, "complies": true, "perf": {"grade": "B", "score": "77.50", "delivery": "88.00", "quality": "96.67"}},
+        {"code": "SUP-0005", "qty": 500, "price": 128, "tax": 18, "freight": 800, "days": 9, "pay_days": 30, "complies": true, "perf": {"grade": "A", "score": "90.10", "delivery": "93.00", "quality": "99.00"}}
+      ]
+    },
+    {
+      "id": "R03", "title": "Critical material with diversified split",
+      "material": "HYD-GP20 Hydraulic Gear Pump GP-20", "uom": "nos", "need": 10,
+      "required_in_days": 25, "scenario": "CRITICAL", "diversify": 70,
+      "reasons": ["HYD-GP20 is marked as a critical material"],
+      "candidates": [
+        {"code": "SUP-0003", "qty": 10, "price": 18750, "tax": 18, "freight": 1200, "days": 14, "pay_days": 0, "complies": true, "perf": {"grade": "A", "score": "88.00", "delivery": "90.00", "quality": "100.00"}},
+        {"code": "SUP-0008", "qty": 10, "price": 17900, "tax": 18, "freight": 2500, "days": 18, "pay_days": 30, "complies": true, "perf": {"grade": "B", "score": "72.30", "delivery": "78.00", "quality": "97.00", "avg_days_late": "4.5"}}
+      ]
+    },
+    {
+      "id": "R04", "title": "Partial: no single supplier covers the quantity",
+      "material": "FST-HB-M12X50 Hex Bolt M12x50 HT 8.8", "uom": "nos", "need": 12000,
+      "required_in_days": 15, "scenario": "PARTIAL",
+      "reasons": ["No single supplier can supply the full quantity"],
+      "candidates": [
+        {"code": "SUP-0006", "qty": 7000, "price": 6.4, "tax": 18, "freight": 0, "days": 10, "pay_days": 45, "complies": true, "perf": {"grade": "A", "score": "86.00", "delivery": "91.00", "quality": "97.50"}},
+        {"code": "SUP-0009", "qty": 6000, "price": 6.1, "tax": 18, "freight": 1500, "days": 8, "pay_days": 30, "complies": true},
+        {"code": "SUP-0010", "qty": 3000, "price": 6.9, "tax": 18, "freight": 0, "days": 4, "pay_days": 30, "complies": null}
+      ]
+    },
+    {
+      "id": "R05", "title": "One valid quote, one expired",
+      "material": "CU-BB-25X5 Copper Bus Bar 25x5 mm", "uom": "kg", "need": 300,
+      "required_in_days": 30, "scenario": "NORMAL",
+      "reasons": ["Normal priority: price and terms weighted most"],
+      "candidates": [
+        {"code": "SUP-0011", "qty": 300, "price": 905, "tax": 18, "freight": 0, "days": 6, "pay_days": 30, "complies": true, "valid_in_days": 2, "perf": {"grade": "B", "score": "79.00", "delivery": "85.00", "quality": "94.00"}},
+        {"code": "SUP-0012", "qty": 300, "price": 880, "tax": 18, "freight": 0, "days": 5, "pay_days": 30, "complies": true, "ineligible_reason": "Quotation expired on 2026-11-20"}
+      ]
+    },
+    {
+      "id": "R06", "title": "Top supplier carries a manager override; other is rated C",
+      "material": "BLT-B52 V-Belt B-52", "uom": "nos", "need": 200,
+      "required_in_days": 12, "scenario": "NORMAL",
+      "reasons": ["Normal priority: price and terms weighted most"],
+      "candidates": [
+        {"code": "SUP-0013", "qty": 200, "price": 182, "tax": 18, "freight": 0, "days": 5, "pay_days": 30, "complies": true, "perf": {"grade": "B", "score": "77.50", "calc_grade": "C", "overridden": true, "reason": "Audit 12-Nov: new QC lab commissioned, recent lots clean", "delivery": "74.00", "quality": "96.00", "avg_days_late": "3"}},
+        {"code": "SUP-0014", "qty": 200, "price": 175, "tax": 18, "freight": 900, "days": 7, "pay_days": 30, "complies": true, "perf": {"grade": "C", "score": "61.00", "delivery": "66.00", "quality": "91.00", "avg_days_late": "6.2"}}
+      ]
+    },
+    {
+      "id": "R07", "title": "Missing information: delivery and spec compliance not stated",
+      "material": "PAL-1210 Wooden Pallet 1200x1000", "uom": "nos", "need": 60,
+      "required_in_days": null, "scenario": "NORMAL",
+      "reasons": ["Normal priority: price and terms weighted most"],
+      "candidates": [
+        {"code": "SUP-0015", "qty": 60, "price": 1450, "tax": 12, "freight": 3000, "days": null, "pay_days": null, "complies": null, "open_warnings": ["ai_value_unverified"]},
+        {"code": "SUP-0016", "qty": 60, "price": 1520, "tax": 12, "freight": 0, "days": 6, "pay_days": 30, "complies": true}
+      ]
+    },
+    {
+      "id": "R08", "title": "Freight-heavy: optimal-cost split beats single source",
+      "material": "STL-HR3-E250 HR Sheet 3mm", "uom": "kg", "need": 10000,
+      "required_in_days": 25, "scenario": "NORMAL",
+      "reasons": ["Normal priority: price and terms weighted most"],
+      "candidates": [
+        {"code": "SUP-0017", "qty": 10000, "price": 62.0, "tax": 18, "freight": 18000, "days": 15, "pay_days": 30, "complies": true, "perf": {"grade": "A", "score": "87.00", "delivery": "89.00", "quality": "98.00"}},
+        {"code": "SUP-0018", "qty": 7000, "price": 61.5, "tax": 18, "freight": 2000, "days": 12, "pay_days": 30, "complies": true, "perf": {"grade": "B", "score": "74.00", "delivery": "81.00", "quality": "95.50"}},
+        {"code": "SUP-0019", "qty": 4000, "price": 62.4, "tax": 18, "freight": 1000, "days": 10, "pay_days": 30, "complies": true, "perf": {"grade": "A", "score": "85.50", "delivery": "88.00", "quality": "97.00"}}
+      ]
+    }
+  ]
+}

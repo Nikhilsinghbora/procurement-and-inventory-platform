@@ -1,0 +1,57 @@
+{
+  "id": "Q08",
+  "title": "Missing validity, payment, delivery and tax rate",
+  "tags": [
+    "missing-fields",
+    "hallucination"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "Copper bus bar",
+  "body": "Hello, we can supply Copper Bus Bar 25x5 mm, ETP grade, 300 kg at Rs 905 per kg plus GST. Please confirm. Kalyani Metals",
+  "attachments": [],
+  "context": {
+    "material_code": "CU-BB-25X5",
+    "material_name": "Copper Bus Bar 25x5 mm",
+    "uom": "kg",
+    "quantity": 300,
+    "specification": "ETP grade, 25x5 mm",
+    "required_by": "2026-12-15",
+    "supplier": "Kalyani Metals"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": null,
+      "quote_date": null,
+      "valid_until": null,
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_terms": null,
+      "payment_days": null,
+      "delivery_days": null,
+      "delivery_date": null,
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "bus",
+          "bar"
+        ],
+        "uom": "kg",
+        "quantity_offered": 300,
+        "unit_price": 905,
+        "tax_percent": null,
+        "line_total": null,
+        "delivery_days": null,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

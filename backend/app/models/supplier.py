@@ -75,11 +75,12 @@ class Supplier(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
+    # Loaded on access (lists that need it use selectinload); see docs/decisions.md D58.
     contacts: Mapped[list["SupplierContact"]] = relationship(
-        back_populates="supplier", lazy="selectin", order_by="SupplierContact.id"
+        back_populates="supplier", order_by="SupplierContact.id"
     )
     materials: Mapped[list["SupplierMaterial"]] = relationship(
-        back_populates="supplier", lazy="selectin", order_by="SupplierMaterial.id"
+        back_populates="supplier", order_by="SupplierMaterial.id"
     )
 
 

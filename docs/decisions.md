@@ -85,6 +85,13 @@ Everything below marked **PENDING** is an implementation default, not approved A
 | D56 | "Low stock" on the inventory dashboard | The material master has no reorder levels, so "low stock" means materials with open shortage tickets (demand that stock can't cover). | **PENDING**: add reorder/safety levels if Apex keeps them |
 | D57 | Report access | Each dashboard needs the matching existing read permission: inventory → `inventory.read`, procurement → `procurement.read`, supplier → `suppliers.read`, finance → `invoices.read`. | Proposed |
 
+## Deployment and performance
+
+| # | Topic | Decision | Status |
+|---|---|---|---|
+| D58 | Database access under load | Load testing (50 concurrent users) showed list pages issuing up to 2,048 SQL statements and the 15-connection pool timing out. Fixed: child collections (material barcodes, supplier contacts/materials, requirement lines) load only when used; list pages batch their related rows (`invoices.prefetch_po_facts`, requirement/receipt list helpers); shortage and "to issue" lists filter and page in SQL. Responses unchanged (136 recorded responses compared byte-for-byte). Pool per process: 10 + 10 overflow, 10 s wait, then HTTP 503 "server busy" with Retry-After instead of a 500. | Done |
+| D59 | Hosting | Supabase (Postgres via transaction pooler + Storage via S3 API), Render (API, Celery worker, beat, Key Value), Vercel (Next.js, proxies `/api`). Supabase Data API roles have no access to application tables (migration 0006). | Proposed |
+
 ## Open items from FRD §8 (not needed until later phases)
 
 | Item | Needed by | Notes |

@@ -93,9 +93,13 @@ def _open_po_lines(db: Session, today: date) -> list[dict]:
         )
         .order_by(PurchaseOrder.id)
     ).all()
+    facts = inv_svc.prefetch_po_facts(db, [po.id for po in pos])
     for po in pos:
         promised = po.current.delivery_date
-        for ln in rcv.po_lines(db, po).values():
+        lines = rcv.po_lines(
+            db, po, receipts=facts.receipts.get(po.id, []), cases=facts.cases.get(po.id, [])
+        )
+        for ln in lines.values():
             outstanding = ln["ordered"] - ln["received"]
             if outstanding <= 0:
                 continue
@@ -564,9 +568,7 @@ def finance(db: Session) -> dict:
         for i in invs
         if i.status in (InvoiceStatus.RECEIVED.value, InvoiceStatus.PARTIALLY_APPROVED.value)
     ]
-    recs = {}
-    for po_id in {i.po_id for i in open_invs}:
-        recs.update(inv_svc.reconcile_po(db, db.get(PurchaseOrder, po_id)))
+    recs = inv_svc.reconcile_many(db, [i.po for i in open_invs])
     disc = []
     for i in open_invs:
         rec = recs[i.id]

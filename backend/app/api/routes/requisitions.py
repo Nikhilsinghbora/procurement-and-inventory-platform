@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import DB, CurrentUser, IdempotencyKey, require
 from app.core.errors import Forbidden, NotFound
@@ -10,8 +11,10 @@ from app.models import (
     FulfilmentPreference,
     Material,
     MaterialRequisition,
+    ProcurementRequirementLine,
     RequisitionStatus,
     ShortageTicket,
+    StockReservation,
     User,
     Warehouse,
 )
@@ -134,14 +137,35 @@ def list_requisitions(
                 Material.name.ilike(like),
             )
         )
-    stmt = stmt.order_by(MaterialRequisition.id.desc())
-    if to_issue:  # "issuable now" depends on live reservations → filter in Python
-        items = [o for o in (to_out(r) for r in db.scalars(stmt).all()) if o.can_issue_now]
-        return Page(
-            items=items[offset : offset + limit], total=len(items), limit=limit, offset=offset
+    if to_issue:
+        # Same rule as to_out().can_issue_now, in SQL so the page is filtered before loading.
+        res = StockReservation
+        open_qty = func.coalesce(
+            res.quantity_reserved - res.quantity_issued - res.quantity_released, 0
         )
+        remaining = MaterialRequisition.quantity_requested - MaterialRequisition.quantity_issued
+        stmt = (
+            stmt.outerjoin(res, res.requisition_id == MaterialRequisition.id)
+            .where(open_qty > 0)
+            .where(
+                or_(
+                    MaterialRequisition.fulfilment_preference
+                    != FulfilmentPreference.WAIT_FOR_FULL.value,
+                    open_qty >= remaining,
+                )
+            )
+        )
+    stmt = stmt.order_by(MaterialRequisition.id.desc())
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
-    rows = db.scalars(stmt.limit(limit).offset(offset)).all()
+    rows = db.scalars(
+        stmt.options(
+            selectinload(MaterialRequisition.shortage)
+            .selectinload(ShortageTicket.requirement_line)
+            .selectinload(ProcurementRequirementLine.requirement)
+        )
+        .limit(limit)
+        .offset(offset)
+    ).all()
     return Page(items=[to_out(r) for r in rows], total=total, limit=limit, offset=offset)
 
 
@@ -262,8 +286,22 @@ def list_shortages(
         stmt = stmt.where(ShortageTicket.status == status)
     if material_id:
         stmt = stmt.where(ShortageTicket.material_id == material_id)
-    rows = db.scalars(stmt.order_by(ShortageTicket.id.desc())).all()
-    items = [shortage_out(t) for t in rows]
     if unlinked:
-        items = [i for i in items if i.requirement_id is None]
-    return Page(items=items[offset : offset + limit], total=len(items), limit=limit, offset=offset)
+        # "Linked" means an active requirement line (at most one per ticket, by a unique index).
+        stmt = stmt.where(
+            ~ShortageTicket.requirement_line.has(ProcurementRequirementLine.removed_at.is_(None))
+        )
+    # Count and page in SQL: the dashboard asks for limit=1 and must not load every ticket.
+    total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+    rows = db.scalars(
+        stmt.options(
+            selectinload(ShortageTicket.requisition),
+            selectinload(ShortageTicket.requirement_line).selectinload(
+                ProcurementRequirementLine.requirement
+            ),
+        )
+        .order_by(ShortageTicket.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return Page(items=[shortage_out(t) for t in rows], total=total, limit=limit, offset=offset)

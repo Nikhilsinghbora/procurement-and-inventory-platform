@@ -1,0 +1,69 @@
+{
+  "id": "Q04",
+  "title": "Formal PDF quotation, lead time in weeks",
+  "tags": [
+    "pdf",
+    "weeks"
+  ],
+  "format": "pdf",
+  "channel": "EMAIL",
+  "subject": "Our quotation PHPL/QT/7781",
+  "body": "Dear Sir, attached is our offer for the gear pumps. Thanks & regards, Sales - PHPL",
+  "attachments": [
+    {
+      "filename": "PHPL-QT-7781.pdf",
+      "content_type": "application/pdf"
+    }
+  ],
+  "context": {
+    "material_code": "HYD-GP20",
+    "material_name": "Hydraulic Gear Pump GP-20",
+    "uom": "nos",
+    "quantity": 4,
+    "specification": "GP-20, 20 cc/rev, SAE flange, clockwise",
+    "required_by": "2026-12-15",
+    "supplier": "Precision Hydraulics Pvt. Ltd."
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "PHPL/QT/7781",
+      "quote_date": "2026-11-25",
+      "valid_until": "2026-12-31",
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": {
+        "any_of": [
+          0,
+          null
+        ]
+      },
+      "delivery_days": 14,
+      "freight": 1200
+    },
+    "items": [
+      {
+        "match": [
+          "gear",
+          "pump"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 4,
+        "unit_price": 18750,
+        "tax_percent": 18,
+        "line_total": 75000,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

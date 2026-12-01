@@ -1,0 +1,1430 @@
+{
+  "meta": {
+    "generated_at": "2026-11-30T10:17:31+00:00",
+    "environment": "Local laptop, 4 CPU cores / 15 GB RAM, shared by uvicorn (4 workers), embedded PostgreSQL 16 (128 MB shared_buffers, unix socket) and Locust; desktop apps running. Load average reached ~28 during stress. Absolute numbers are a lower bound, not production capacity.",
+    "host": "local",
+    "cpu_count": 4,
+    "python": "3.12.14",
+    "dataset": {
+      "materials": 205,
+      "suppliers": 43,
+      "supplier_materials": 775,
+      "inventory_transactions": 1396,
+      "inventory_transaction_lines": 2402,
+      "material_requisitions": 907,
+      "shortage_tickets": 448,
+      "procurement_requirements": 201,
+      "rfqs": 90,
+      "quotations": 270,
+      "purchase_orders": 90,
+      "goods_receipts": 60,
+      "quality_inspections": 60,
+      "supplier_invoices": 50,
+      "invoice_payments": 35,
+      "supplier_performance": 410,
+      "audit_logs": 7352
+    },
+    "server": "uvicorn, N worker processes, SQLAlchemy pool 5+10 per process",
+    "client": "Locust, role-weighted users with 1\u20134 s think time",
+    "notes": "All 131 server 500s were SQLAlchemy QueuePool exhaustion (pool 5+10 per worker, 30 s timeout). Connection resets at 300 users/spike = server saturation (CPU-bound ORM work)."
+  },
+  "slo": {
+    "p95_ms": 2000,
+    "error_rate_pct": 1.0
+  },
+  "scenarios": [
+    {
+      "name": "smoke",
+      "users": 5,
+      "spawn_rate": 5,
+      "duration": "1m",
+      "server_workers": 4,
+      "requests": 191,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3.2,
+      "p50_ms": 52.0,
+      "p95_ms": 470.0,
+      "p99_ms": 1100.0,
+      "max_ms": 1129,
+      "avg_ms": 117.4,
+      "avg_size_bytes": 15330,
+      "meets_slo": true
+    },
+    {
+      "name": "cap_15",
+      "users": 15,
+      "spawn_rate": 5,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 1005,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 8.5,
+      "p50_ms": 91.0,
+      "p95_ms": 2000.0,
+      "p99_ms": 5200.0,
+      "max_ms": 12378,
+      "avg_ms": 389.7,
+      "avg_size_bytes": 17667,
+      "meets_slo": true
+    },
+    {
+      "name": "cap_30",
+      "users": 30,
+      "spawn_rate": 5,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 1649,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 13.8,
+      "p50_ms": 170.0,
+      "p95_ms": 3700.0,
+      "p99_ms": 11000.0,
+      "max_ms": 28429,
+      "avg_ms": 764.2,
+      "avg_size_bytes": 17310,
+      "meets_slo": false
+    },
+    {
+      "name": "load",
+      "users": 50,
+      "spawn_rate": 5,
+      "duration": "5m",
+      "server_workers": 4,
+      "requests": 6030,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 20.1,
+      "p50_ms": 290.0,
+      "p95_ms": 5300.0,
+      "p99_ms": 11000.0,
+      "max_ms": 33521,
+      "avg_ms": 1036.9,
+      "avg_size_bytes": 18516,
+      "meets_slo": false
+    },
+    {
+      "name": "stress_100",
+      "users": 100,
+      "spawn_rate": 20,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 2705,
+      "failures": 4,
+      "error_rate_pct": 0.15,
+      "rps": 22.7,
+      "p50_ms": 980.0,
+      "p95_ms": 10000.0,
+      "p99_ms": 24000.0,
+      "max_ms": 103955,
+      "avg_ms": 2626.8,
+      "avg_size_bytes": 17862,
+      "meets_slo": false
+    },
+    {
+      "name": "stress_150",
+      "users": 150,
+      "spawn_rate": 20,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 2299,
+      "failures": 1,
+      "error_rate_pct": 0.04,
+      "rps": 19.3,
+      "p50_ms": 4300.0,
+      "p95_ms": 14000.0,
+      "p99_ms": 35000.0,
+      "max_ms": 108329,
+      "avg_ms": 5704.4,
+      "avg_size_bytes": 16805,
+      "meets_slo": false
+    },
+    {
+      "name": "stress_200",
+      "users": 200,
+      "spawn_rate": 20,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 1824,
+      "failures": 1,
+      "error_rate_pct": 0.05,
+      "rps": 15.4,
+      "p50_ms": 7600.0,
+      "p95_ms": 23000.0,
+      "p99_ms": 39000.0,
+      "max_ms": 64285,
+      "avg_ms": 9444.1,
+      "avg_size_bytes": 15082,
+      "meets_slo": false
+    },
+    {
+      "name": "stress_300",
+      "users": 300,
+      "spawn_rate": 20,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 1347,
+      "failures": 256,
+      "error_rate_pct": 19.01,
+      "rps": 11.4,
+      "p50_ms": 11000.0,
+      "p95_ms": 42000.0,
+      "p99_ms": 68000.0,
+      "max_ms": 74726,
+      "avg_ms": 14081.7,
+      "avg_size_bytes": 10847,
+      "meets_slo": false
+    },
+    {
+      "name": "spike",
+      "users": 200,
+      "spawn_rate": 100,
+      "duration": "2m",
+      "server_workers": 4,
+      "requests": 2286,
+      "failures": 114,
+      "error_rate_pct": 4.99,
+      "rps": 19.1,
+      "p50_ms": 2500.0,
+      "p95_ms": 31000.0,
+      "p99_ms": 62000.0,
+      "max_ms": 64521,
+      "avg_ms": 6371.8,
+      "avg_size_bytes": 15155,
+      "meets_slo": false
+    },
+    {
+      "name": "single_w1_50",
+      "users": 50,
+      "spawn_rate": 5,
+      "duration": "2m",
+      "server_workers": 1,
+      "requests": 1068,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 9.0,
+      "p50_ms": 3000.0,
+      "p95_ms": 8800.0,
+      "p99_ms": 24000.0,
+      "max_ms": 50851,
+      "avg_ms": 3941.5,
+      "avg_size_bytes": 17877,
+      "meets_slo": false
+    }
+  ],
+  "breaking_point": {
+    "users": 30,
+    "scenario": "cap_30",
+    "p95_ms": 3700.0,
+    "error_rate_pct": 0.0,
+    "rps": 13.8
+  },
+  "max_sustained_within_slo": {
+    "users": 15,
+    "rps": 8.5,
+    "p95_ms": 2000.0
+  },
+  "endpoints": [
+    {
+      "endpoint": "GET /invoices",
+      "method": "GET",
+      "requests": 44,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.1,
+      "p50_ms": 24000.0,
+      "p95_ms": 32000.0,
+      "p99_ms": 34000.0,
+      "max_ms": 33521,
+      "avg_ms": 19222.9,
+      "avg_size_bytes": 24338
+    },
+    {
+      "endpoint": "GET /requirements",
+      "method": "GET",
+      "requests": 114,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.4,
+      "p50_ms": 7700.0,
+      "p95_ms": 13000.0,
+      "p99_ms": 15000.0,
+      "max_ms": 15310,
+      "avg_ms": 8050.8,
+      "avg_size_bytes": 32195
+    },
+    {
+      "endpoint": "GET /reports/{name}",
+      "method": "GET",
+      "requests": 93,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.3,
+      "p50_ms": 6700.0,
+      "p95_ms": 11000.0,
+      "p99_ms": 17000.0,
+      "max_ms": 17004,
+      "avg_ms": 6414.1,
+      "avg_size_bytes": 31346
+    },
+    {
+      "endpoint": "GET /reports/{name}.xlsx",
+      "method": "GET",
+      "requests": 31,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.1,
+      "p50_ms": 6500.0,
+      "p95_ms": 11000.0,
+      "p99_ms": 12000.0,
+      "max_ms": 11995,
+      "avg_ms": 7242.1,
+      "avg_size_bytes": 10012
+    },
+    {
+      "endpoint": "GET /shortages (dashboard)",
+      "method": "GET",
+      "requests": 72,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 8000.0,
+      "p95_ms": 11000.0,
+      "p99_ms": 12000.0,
+      "max_ms": 11802,
+      "avg_ms": 8328.2,
+      "avg_size_bytes": 479
+    },
+    {
+      "endpoint": "POST /suppliers/{id}/performance/recalculate",
+      "method": "POST",
+      "requests": 35,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.1,
+      "p50_ms": 3800.0,
+      "p95_ms": 6700.0,
+      "p99_ms": 7500.0,
+      "max_ms": 7514,
+      "avg_ms": 3977.2,
+      "avg_size_bytes": 3726
+    },
+    {
+      "endpoint": "GET /receipts",
+      "method": "GET",
+      "requests": 153,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.5,
+      "p50_ms": 3300.0,
+      "p95_ms": 4900.0,
+      "p99_ms": 5900.0,
+      "max_ms": 6264,
+      "avg_ms": 3370.7,
+      "avg_size_bytes": 49424
+    },
+    {
+      "endpoint": "GET /requisitions (dashboard)",
+      "method": "GET",
+      "requests": 123,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.4,
+      "p50_ms": 3400.0,
+      "p95_ms": 4900.0,
+      "p99_ms": 5300.0,
+      "max_ms": 5440,
+      "avg_ms": 3309.4,
+      "avg_size_bytes": 864
+    },
+    {
+      "endpoint": "GET /quotations",
+      "method": "GET",
+      "requests": 68,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 1300.0,
+      "p95_ms": 2400.0,
+      "p99_ms": 2600.0,
+      "max_ms": 2552,
+      "avg_ms": 1375.2,
+      "avg_size_bytes": 55521
+    },
+    {
+      "endpoint": "GET /requirements/{id}/comparison",
+      "method": "GET",
+      "requests": 90,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.3,
+      "p50_ms": 1000.0,
+      "p95_ms": 2200.0,
+      "p99_ms": 4600.0,
+      "max_ms": 4640,
+      "avg_ms": 1202.6,
+      "avg_size_bytes": 3735
+    },
+    {
+      "endpoint": "POST /auth/login",
+      "method": "POST",
+      "requests": 50,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 890.0,
+      "p95_ms": 2200.0,
+      "p99_ms": 2200.0,
+      "max_ms": 2191,
+      "avg_ms": 1076.5,
+      "avg_size_bytes": 192
+    },
+    {
+      "endpoint": "GET /supplier-ratings",
+      "method": "GET",
+      "requests": 72,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 1000.0,
+      "p95_ms": 2100.0,
+      "p99_ms": 2700.0,
+      "max_ms": 2708,
+      "avg_ms": 1075.7,
+      "avg_size_bytes": 19512
+    },
+    {
+      "endpoint": "GET /purchase-orders",
+      "method": "GET",
+      "requests": 126,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.4,
+      "p50_ms": 690.0,
+      "p95_ms": 1800.0,
+      "p99_ms": 2100.0,
+      "max_ms": 2479,
+      "avg_ms": 807.5,
+      "avg_size_bytes": 24924
+    },
+    {
+      "endpoint": "GET /rfqs",
+      "method": "GET",
+      "requests": 90,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.3,
+      "p50_ms": 830.0,
+      "p95_ms": 1600.0,
+      "p99_ms": 3300.0,
+      "max_ms": 3287,
+      "avg_ms": 941.9,
+      "avg_size_bytes": 105449
+    },
+    {
+      "endpoint": "GET /purchase-orders/{id}/receiving",
+      "method": "GET",
+      "requests": 59,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 480.0,
+      "p95_ms": 1500.0,
+      "p99_ms": 3600.0,
+      "max_ms": 3559,
+      "avg_ms": 616.4,
+      "avg_size_bytes": 867
+    },
+    {
+      "endpoint": "GET /invoices/{id}",
+      "method": "GET",
+      "requests": 33,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.1,
+      "p50_ms": 830.0,
+      "p95_ms": 1400.0,
+      "p99_ms": 2000.0,
+      "max_ms": 2026,
+      "avg_ms": 823.2,
+      "avg_size_bytes": 1949
+    },
+    {
+      "endpoint": "GET /quotations/{id}",
+      "method": "GET",
+      "requests": 68,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 510.0,
+      "p95_ms": 1300.0,
+      "p99_ms": 1500.0,
+      "max_ms": 1525,
+      "avg_ms": 589.0,
+      "avg_size_bytes": 1321
+    },
+    {
+      "endpoint": "GET /requisitions",
+      "method": "GET",
+      "requests": 800,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 2.7,
+      "p50_ms": 540.0,
+      "p95_ms": 1300.0,
+      "p99_ms": 1900.0,
+      "max_ms": 2782,
+      "avg_ms": 626.3,
+      "avg_size_bytes": 39952
+    },
+    {
+      "endpoint": "GET /inventory/summary",
+      "method": "GET",
+      "requests": 344,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 1.1,
+      "p50_ms": 400.0,
+      "p95_ms": 1100.0,
+      "p99_ms": 1500.0,
+      "max_ms": 1748,
+      "avg_ms": 483.0,
+      "avg_size_bytes": 94550
+    },
+    {
+      "endpoint": "GET /requirements/{id}",
+      "method": "GET",
+      "requests": 114,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.4,
+      "p50_ms": 440.0,
+      "p95_ms": 1000.0,
+      "p99_ms": 1200.0,
+      "max_ms": 1487,
+      "avg_ms": 473.9,
+      "avg_size_bytes": 1101
+    },
+    {
+      "endpoint": "GET /suppliers/{id}/performance",
+      "method": "GET",
+      "requests": 59,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 330.0,
+      "p95_ms": 1000.0,
+      "p99_ms": 1900.0,
+      "max_ms": 1911,
+      "avg_ms": 390.5,
+      "avg_size_bytes": 3494
+    },
+    {
+      "endpoint": "POST /requisitions",
+      "method": "POST",
+      "requests": 170,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.6,
+      "p50_ms": 310.0,
+      "p95_ms": 1000.0,
+      "p99_ms": 1900.0,
+      "max_ms": 2054,
+      "avg_ms": 402.6,
+      "avg_size_bytes": 898
+    },
+    {
+      "endpoint": "GET /suppliers/{id}",
+      "method": "GET",
+      "requests": 59,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 150.0,
+      "p95_ms": 930.0,
+      "p99_ms": 1400.0,
+      "max_ms": 1386,
+      "avg_ms": 239.1,
+      "avg_size_bytes": 3739
+    },
+    {
+      "endpoint": "GET /receipts/{id}",
+      "method": "GET",
+      "requests": 153,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.5,
+      "p50_ms": 350.0,
+      "p95_ms": 850.0,
+      "p99_ms": 1200.0,
+      "max_ms": 1295,
+      "avg_ms": 404.4,
+      "avg_size_bytes": 986
+    },
+    {
+      "endpoint": "GET /inventory/ledger",
+      "method": "GET",
+      "requests": 164,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.5,
+      "p50_ms": 230.0,
+      "p95_ms": 820.0,
+      "p99_ms": 1300.0,
+      "max_ms": 1270,
+      "avg_ms": 321.4,
+      "avg_size_bytes": 26093
+    },
+    {
+      "endpoint": "GET /quotations (dashboard)",
+      "method": "GET",
+      "requests": 72,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 140.0,
+      "p95_ms": 680.0,
+      "p99_ms": 1000.0,
+      "max_ms": 1008,
+      "avg_ms": 195.8,
+      "avg_size_bytes": 43
+    },
+    {
+      "endpoint": "GET /materials/{id}/availability",
+      "method": "GET",
+      "requests": 476,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 1.6,
+      "p50_ms": 95.0,
+      "p95_ms": 670.0,
+      "p99_ms": 1100.0,
+      "max_ms": 1669,
+      "avg_ms": 173.4,
+      "avg_size_bytes": 290
+    },
+    {
+      "endpoint": "GET /inventory/balances",
+      "method": "GET",
+      "requests": 284,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.9,
+      "p50_ms": 120.0,
+      "p95_ms": 630.0,
+      "p99_ms": 1300.0,
+      "max_ms": 1348,
+      "avg_ms": 201.7,
+      "avg_size_bytes": 972
+    },
+    {
+      "endpoint": "GET /materials (search)",
+      "method": "GET",
+      "requests": 57,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 110.0,
+      "p95_ms": 580.0,
+      "p99_ms": 1100.0,
+      "max_ms": 1084,
+      "avg_ms": 169.5,
+      "avg_size_bytes": 9408
+    },
+    {
+      "endpoint": "GET /notifications",
+      "method": "GET",
+      "requests": 1303,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 4.3,
+      "p50_ms": 78.0,
+      "p95_ms": 520.0,
+      "p99_ms": 840.0,
+      "max_ms": 1470,
+      "avg_ms": 135.6,
+      "avg_size_bytes": 5115
+    },
+    {
+      "endpoint": "GET /purchase-orders (dashboard)",
+      "method": "GET",
+      "requests": 195,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.7,
+      "p50_ms": 180.0,
+      "p95_ms": 450.0,
+      "p99_ms": 970.0,
+      "max_ms": 991,
+      "avg_ms": 207.6,
+      "avg_size_bytes": 377
+    },
+    {
+      "endpoint": "GET /requisitions/{id}",
+      "method": "GET",
+      "requests": 157,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.5,
+      "p50_ms": 160.0,
+      "p95_ms": 420.0,
+      "p99_ms": 1100.0,
+      "max_ms": 1150,
+      "avg_ms": 187.0,
+      "avg_size_bytes": 889
+    },
+    {
+      "endpoint": "GET /requirements (dashboard)",
+      "method": "GET",
+      "requests": 72,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 110.0,
+      "p95_ms": 310.0,
+      "p99_ms": 850.0,
+      "max_ms": 851,
+      "avg_ms": 139.1,
+      "avg_size_bytes": 43
+    },
+    {
+      "endpoint": "GET /auth/me",
+      "method": "GET",
+      "requests": 50,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.2,
+      "p50_ms": 39.0,
+      "p95_ms": 290.0,
+      "p99_ms": 490.0,
+      "max_ms": 488,
+      "avg_ms": 86.6,
+      "avg_size_bytes": 409
+    },
+    {
+      "endpoint": "GET /credit-notes",
+      "method": "GET",
+      "requests": 11,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.0,
+      "p50_ms": 72.0,
+      "p95_ms": 280.0,
+      "p99_ms": 280.0,
+      "max_ms": 282,
+      "avg_ms": 105.9,
+      "avg_size_bytes": 44
+    },
+    {
+      "endpoint": "GET /requirements/{id}/recommendations",
+      "method": "GET",
+      "requests": 90,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.3,
+      "p50_ms": 86.0,
+      "p95_ms": 280.0,
+      "p99_ms": 920.0,
+      "max_ms": 918,
+      "avg_ms": 118.1,
+      "avg_size_bytes": 2
+    },
+    {
+      "endpoint": "GET /reports",
+      "method": "GET",
+      "requests": 79,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 0.3,
+      "p50_ms": 50.0,
+      "p95_ms": 180.0,
+      "p99_ms": 690.0,
+      "max_ms": 693,
+      "avg_ms": 70.0,
+      "avg_size_bytes": 176
+    }
+  ],
+  "failures": [
+    {
+      "method": "POST",
+      "name": "POST /auth/login",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 107
+    },
+    {
+      "method": "GET",
+      "name": "GET /auth/me",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /auth/me')",
+      "occurrences": 67
+    },
+    {
+      "method": "GET",
+      "name": "GET /auth/me",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 29
+    },
+    {
+      "method": "GET",
+      "name": "GET /notifications",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 25
+    },
+    {
+      "method": "GET",
+      "name": "GET /auth/me",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 25
+    },
+    {
+      "method": "GET",
+      "name": "GET /notifications",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /notifications')",
+      "occurrences": 16
+    },
+    {
+      "method": "GET",
+      "name": "GET /requisitions",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 9
+    },
+    {
+      "method": "GET",
+      "name": "GET /rfqs",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 8
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials/{id}/availability",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 8
+    },
+    {
+      "method": "GET",
+      "name": "GET /supplier-ratings",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 5
+    },
+    {
+      "method": "GET",
+      "name": "GET /requirements",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 4
+    },
+    {
+      "method": "POST",
+      "name": "POST /requisitions",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 4
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials/{id}/availability",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /materials/{id}/availability')",
+      "occurrences": 4
+    },
+    {
+      "method": "GET",
+      "name": "GET /inventory/balances",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 4
+    },
+    {
+      "method": "GET",
+      "name": "GET /inventory/summary",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 4
+    },
+    {
+      "method": "GET",
+      "name": "GET /inventory/balances",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /inventory/balances')",
+      "occurrences": 3
+    },
+    {
+      "method": "GET",
+      "name": "GET /reports/{name}",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 3
+    },
+    {
+      "method": "GET",
+      "name": "GET /receipts",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 3
+    },
+    {
+      "method": "GET",
+      "name": "GET /requisitions",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /requisitions')",
+      "occurrences": 3
+    },
+    {
+      "method": "POST",
+      "name": "POST /suppliers/{id}/performance/recalculate",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 3
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials/{id}/availability",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /purchase-orders",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /suppliers/{id}",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 2
+    },
+    {
+      "method": "POST",
+      "name": "POST /suppliers/{id}/performance/recalculate",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /suppliers/{id}/performance",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials (search)",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /materials (search)')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /suppliers/{id}",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /suppliers/{id}')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /shortages (dashboard)",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /rfqs",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /rfqs')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /quotations",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /inventory/ledger",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /inventory/ledger')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /requirements",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 2
+    },
+    {
+      "method": "GET",
+      "name": "GET /requirements",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /requirements')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /reports/{name}.xlsx",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /purchase-orders",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /inventory/summary",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /inventory/summary')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /suppliers/{id}/performance",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /suppliers/{id}/performance')",
+      "occurrences": 1
+    },
+    {
+      "method": "POST",
+      "name": "POST /auth/login",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /notifications",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /purchase-orders",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /purchase-orders')",
+      "occurrences": 1
+    },
+    {
+      "method": "POST",
+      "name": "POST /suppliers/{id}/performance/recalculate",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: POST /suppliers/{id}/performance/recalculate')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials (search)",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /receipts",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /receipts')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /requisitions (dashboard)",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /invoices",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /invoices')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /credit-notes",
+      "error": "ConnectionResetError(N, 'Connection reset by peer')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /materials (search)",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /reports/{name}.xlsx",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /quotations",
+      "error": "HTTPError('N Server Error: Internal Server Error for url: GET /quotations')",
+      "occurrences": 1
+    },
+    {
+      "method": "GET",
+      "name": "GET /quotations",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "occurrences": 1
+    }
+  ],
+  "profile": {
+    "endpoints": [
+      {
+        "endpoint": "GET /auth/me",
+        "status": 200,
+        "response_kb": 0.5,
+        "wall_ms_median": 10.6,
+        "sql_statements": 3,
+        "sql_ms_median": 1.3,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /notifications",
+        "status": 200,
+        "response_kb": 5.0,
+        "wall_ms_median": 12.6,
+        "sql_statements": 5,
+        "sql_ms_median": 2.1,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /inventory/summary",
+        "status": 200,
+        "response_kb": 92.3,
+        "wall_ms_median": 39.3,
+        "sql_statements": 5,
+        "sql_ms_median": 9.7,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /inventory/balances",
+        "status": 200,
+        "response_kb": 0.0,
+        "wall_ms_median": 14.6,
+        "sql_statements": 5,
+        "sql_ms_median": 2.5,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /inventory/ledger",
+        "status": 200,
+        "response_kb": 25.5,
+        "wall_ms_median": 34.9,
+        "sql_statements": 8,
+        "sql_ms_median": 9.2,
+        "max_repeats_of_one_statement": 2,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /materials",
+        "status": 200,
+        "response_kb": 23.1,
+        "wall_ms_median": 18.0,
+        "sql_statements": 6,
+        "sql_ms_median": 3.0,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /materials/{id}/availability",
+        "status": 200,
+        "response_kb": 0.0,
+        "wall_ms_median": 14.7,
+        "sql_statements": 6,
+        "sql_ms_median": 2.7,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /requisitions (mine)",
+        "status": 200,
+        "response_kb": 43.8,
+        "wall_ms_median": 67.5,
+        "sql_statements": 34,
+        "sql_ms_median": 22.9,
+        "max_repeats_of_one_statement": 21,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /requirements",
+        "status": 200,
+        "response_kb": 30.7,
+        "wall_ms_median": 365.9,
+        "sql_statements": 258,
+        "sql_ms_median": 132.4,
+        "max_repeats_of_one_statement": 100,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /shortages (dashboard)",
+        "status": 200,
+        "response_kb": 0.5,
+        "wall_ms_median": 1102.3,
+        "sql_statements": 919,
+        "sql_ms_median": 348.0,
+        "max_repeats_of_one_statement": 367,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /requisitions (dashboard to_issue)",
+        "status": 200,
+        "response_kb": 0.8,
+        "wall_ms_median": 479.3,
+        "sql_statements": 208,
+        "sql_ms_median": 121.7,
+        "max_repeats_of_one_statement": 194,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /rfqs",
+        "status": 200,
+        "response_kb": 103.0,
+        "wall_ms_median": 77.7,
+        "sql_statements": 13,
+        "sql_ms_median": 18.8,
+        "max_repeats_of_one_statement": 3,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /quotations",
+        "status": 200,
+        "response_kb": 54.2,
+        "wall_ms_median": 113.7,
+        "sql_statements": 22,
+        "sql_ms_median": 37.5,
+        "max_repeats_of_one_statement": 6,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /requirements/{id}/comparison",
+        "status": 200,
+        "response_kb": 3.6,
+        "wall_ms_median": 142.2,
+        "sql_statements": 86,
+        "sql_ms_median": 57.2,
+        "max_repeats_of_one_statement": 26,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /requirements/{id}/recommendations",
+        "status": 200,
+        "response_kb": 0.0,
+        "wall_ms_median": 12.1,
+        "sql_statements": 4,
+        "sql_ms_median": 1.7,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /purchase-orders",
+        "status": 200,
+        "response_kb": 25.5,
+        "wall_ms_median": 66.8,
+        "sql_statements": 14,
+        "sql_ms_median": 14.5,
+        "max_repeats_of_one_statement": 3,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /receipts",
+        "status": 200,
+        "response_kb": 48.3,
+        "wall_ms_median": 262.1,
+        "sql_statements": 171,
+        "sql_ms_median": 72.0,
+        "max_repeats_of_one_statement": 51,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /invoices",
+        "status": 200,
+        "response_kb": 31.5,
+        "wall_ms_median": 5095.1,
+        "sql_statements": 2048,
+        "sql_ms_median": 1622.2,
+        "max_repeats_of_one_statement": 430,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /suppliers",
+        "status": 200,
+        "response_kb": 159.7,
+        "wall_ms_median": 120.2,
+        "sql_statements": 8,
+        "sql_ms_median": 15.4,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /suppliers/{id}",
+        "status": 200,
+        "response_kb": 1.0,
+        "wall_ms_median": 53.5,
+        "sql_statements": 7,
+        "sql_ms_median": 7.8,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /suppliers/{id}/performance",
+        "status": 200,
+        "response_kb": 0.5,
+        "wall_ms_median": 88.7,
+        "sql_statements": 11,
+        "sql_ms_median": 14.2,
+        "max_repeats_of_one_statement": 2,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /supplier-ratings",
+        "status": 200,
+        "response_kb": 19.1,
+        "wall_ms_median": 112.3,
+        "sql_statements": 12,
+        "sql_ms_median": 23.8,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /reports/inventory",
+        "status": 200,
+        "response_kb": 116.1,
+        "wall_ms_median": 801.6,
+        "sql_statements": 363,
+        "sql_ms_median": 274.9,
+        "max_repeats_of_one_statement": 64,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /reports/procurement",
+        "status": 200,
+        "response_kb": 14.3,
+        "wall_ms_median": 729.0,
+        "sql_statements": 371,
+        "sql_ms_median": 254.4,
+        "max_repeats_of_one_statement": 64,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /reports/suppliers",
+        "status": 200,
+        "response_kb": 14.4,
+        "wall_ms_median": 160.8,
+        "sql_statements": 13,
+        "sql_ms_median": 29.3,
+        "max_repeats_of_one_statement": 1,
+        "n_plus_one_suspect": false
+      },
+      {
+        "endpoint": "GET /reports/finance",
+        "status": 200,
+        "response_kb": 2.9,
+        "wall_ms_median": 1045.8,
+        "sql_statements": 628,
+        "sql_ms_median": 356.0,
+        "max_repeats_of_one_statement": 129,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /reports/procurement.xlsx",
+        "status": 200,
+        "response_kb": 9.8,
+        "wall_ms_median": 669.2,
+        "sql_statements": 371,
+        "sql_ms_median": 226.9,
+        "max_repeats_of_one_statement": 64,
+        "n_plus_one_suspect": true
+      },
+      {
+        "endpoint": "GET /invoices/{id}",
+        "status": 200,
+        "response_kb": 2.0,
+        "wall_ms_median": 98.1,
+        "sql_statements": 58,
+        "sql_ms_median": 40.0,
+        "max_repeats_of_one_statement": 10,
+        "n_plus_one_suspect": true
+      }
+    ],
+    "explain": [
+      {
+        "endpoint": "GET /invoices",
+        "statement": "SELECT material_barcodes.material_id, material_barcodes.id, material_barcodes.barcode, material_barcodes.symbology, material_barcodes.source, material_barcodes.is_primary, material_barcodes.is_active, material_barcodes.created_at, material_barcodes.created_by_id \nFROM material_barcodes \nWHERE material_barcodes.material_id IN (%(primary_keys_1)s::INTEGER) ORDER BY material_barcodes.id",
+        "statement_total_ms_per_request": 291.7,
+        "plan": [
+          "Sort  (cost=5.57..5.58 rows=1 width=53) (actual time=0.062..0.062 rows=1 loops=1)",
+          "  Sort Key: id",
+          "  Sort Method: quicksort  Memory: 25kB",
+          "  Buffers: shared hit=3",
+          "  ->  Seq Scan on material_barcodes  (cost=0.00..5.56 rows=1 width=53) (actual time=0.016..0.057 rows=1 loops=1)",
+          "        Filter: (material_id = 17)",
+          "        Rows Removed by Filter: 204",
+          "        Buffers: shared hit=3",
+          "Planning Time: 0.088 ms",
+          "Execution Time: 0.077 ms"
+        ]
+      },
+      {
+        "endpoint": "GET /shortages (dashboard)",
+        "statement": "SELECT material_requisitions.id, material_requisitions.number, material_requisitions.facility_id, material_requisitions.warehouse_id, material_requisitions.material_id, material_requisitions.specification, material_requisitions.quantity_requested, material_requisitions.quantity_issued, material_requisitions.required_by, material_requisitions.priority, material_requisitions.fulfilment_preference, material_requisitions.remarks, material_requisitions.status, material_requisitions.requested_by_id, material_requisitions.created_at, material_requisitions.approved_by_id, material_requisitions.approved_at, material_requisitions.approval_note, material_requisitions.closed_by_id, material_requisitions.closed_at, material_requisitions.close_reason, material_requisitions.row_version, materials_1.id, materials_1.code, materials_1.name, materials_1.description, materials_1.category, materials_1.uom, materials_1.specifications, materials_1.is_critical, materials_1.is_active, materials_1.version, materials_1.created_at, materials_1.created_by_id, materials_1.updated_at, materials_1.updated_by_id, facilities_1.id, facilities_1.code, facilities_1.name, facilities_1.address, facilities_1.is_active, facilities_1.created_at, facilities_2.id, facilities_2.code, facilities_2.name, facilities_2.address, facilities_2.is_active, facilities_2.created_at, warehouses_1.id, warehouses_1.code, warehouses_1.name, warehouses_1.facility_id, warehouses_1.is_active, warehouses_1.created_at, users_1.id, users_1.",
+        "statement_total_ms_per_request": 187.4,
+        "plan": [
+          "Nested Loop Left Join  (cost=15.48..34.48 rows=1 width=2934) (actual time=0.103..0.108 rows=1 loops=1)",
+          "  Buffers: shared hit=16",
+          "  ->  Nested Loop Left Join  (cost=15.34..26.12 rows=1 width=2009) (actual time=0.099..0.104 rows=1 loops=1)",
+          "        Buffers: shared hit=14",
+          "        ->  Merge Right Join  (cost=15.05..17.52 rows=1 width=671) (actual time=0.089..0.093 rows=1 loops=1)",
+          "              Merge Cond: (users_1.id = material_requisitions.requested_by_id)",
+          "              Buffers: shared hit=10",
+          "              ->  Index Scan using pk_users on users users_1  (cost=0.14..22.17 rows=9 width=274) (actual time=0.003..0.007 rows=3 loops=1)",
+          "                    Buffers: shared hit=3",
+          "              ->  Sort  (cost=14.91..14.92 rows=1 width=397) (actual time=0.080..0.081 rows=1 loops=1)",
+          "                    Sort Key: material_requisitions.requested_by_id",
+          "                    Sort Method: quicksort  Memory: 25kB",
+          "                    Buffers: shared hit=7",
+          "                    ->  Hash Right Join  (cost=8.30..14.90 rows=1 width=397) (actual time=0.058..0.075 rows=1 loops=1)",
+          "                          Hash Cond: (materials_1.id = material_requisitions.material_id)",
+          "                          Buffers: shared hit=7",
+          "                          ->  Seq Scan on materials materials_1  (cost=0.00..6.05 rows=205 width=138) (actual time=0.006..0.045 rows=205 loops=1)",
+          "                                Buffers: shared hit=4",
+          "                          ->  Hash  (cost=8.29..8.29 rows=1 width=259) (actual time=0.007..0.007 rows=1 loops=1)",
+          "                                Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+          "                                Buffers: shared hit=3",
+          "                                ->  Index Scan using pk_material_requisitions on material_requisitions  (cost=0.28..8.29 rows=1 width=259) (actual time=0.005..0.005 rows=1 loops=1)",
+          "                                      Index Cond: (id = 823)",
+          "                                      Buffers: shared hit=3",
+          "        ->  Nested Loop Left Join  (cost=0.29..8.60 rows=1 width=1338) (actual time=0.007..0.008 rows=1 loops=1)",
+          "              Buffers: shared hit=4",
+          "              ->  Index Scan using pk_warehouses on warehouses warehouses_1  (cost=0.14..8.16 rows=1 width=413) (actual time=0.003..0.003 rows=1 loops=1)",
+          "                    Index Cond: (id = material_requisitions.warehouse_id)",
+          "                    Buffers: shared hit=2",
+          "              ->  Index Scan using pk_facilities on facilities facilities_2  (cost=0.14..0.43 rows=1 width=925) (actual time=0.002..0.002 rows=1 loops=1)",
+          "                    Index Cond: (id = warehouses_1.facility_id)",
+          "                    Buffers: shared hit=2",
+          "  ->  Index Scan using pk_facilities on facilities facilities_1  (cost=0.14..8.16 rows=1 width=925) (actual time=0.001..0.001 rows=1 loops=1)",
+          "        Index Cond: (id = material_requisitions.facility_id)",
+          "        Buffers: shared hit=2",
+          "Planning:",
+          "  Buffers: shared hit=13",
+          "Planning Time: 0.934 ms",
+          "Execution Time: 0.165 ms"
+        ]
+      },
+      {
+        "endpoint": "GET /reports/finance",
+        "statement": "SELECT supplier_materials.supplier_id, supplier_materials.id, supplier_materials.material_id, supplier_materials.supplier_part_no, supplier_materials.lead_time_days, supplier_materials.min_order_qty, supplier_materials.notes, supplier_materials.created_at, materials_1.id, materials_1.code, materials_1.name, materials_1.description, materials_1.category, materials_1.uom, materials_1.specifications, materials_1.is_critical, materials_1.is_active, materials_1.version, materials_1.created_at, materials_1.created_by_id, materials_1.updated_at, materials_1.updated_by_id \nFROM supplier_materials LEFT OUTER JOIN materials AS materials_1 ON materials_1.id = supplier_materials.material_id \nWHERE supplier_materials.supplier_id IN (%(primary_keys_1)s::INTEGER) ORDER BY supplier_materials.id",
+        "statement_total_ms_per_request": 39.0,
+        "plan": [
+          "Sort  (cost=16.90..16.95 rows=21 width=392) (actual time=0.163..0.166 rows=21 loops=1)",
+          "  Sort Key: supplier_materials.id",
+          "  Sort Method: quicksort  Memory: 28kB",
+          "  Buffers: shared hit=10",
+          "  ->  Hash Right Join  (cost=9.84..16.44 rows=21 width=392) (actual time=0.055..0.149 rows=21 loops=1)",
+          "        Hash Cond: (materials_1.id = supplier_materials.material_id)",
+          "        Buffers: shared hit=10",
+          "        ->  Seq Scan on materials materials_1  (cost=0.00..6.05 rows=205 width=138) (actual time=0.007..0.069 rows=205 loops=1)",
+          "              Buffers: shared hit=4",
+          "        ->  Hash  (cost=9.58..9.58 rows=21 width=254) (actual time=0.034..0.035 rows=21 loops=1)",
+          "              Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+          "              Buffers: shared hit=6",
+          "              ->  Bitmap Heap Scan on supplier_materials  (cost=4.31..9.58 rows=21 width=254) (actual time=0.011..0.025 rows=21 loops=1)",
+          "                    Recheck Cond: (supplier_id = 36)",
+          "                    Heap Blocks: exact=5",
+          "                    Buffers: shared hit=6",
+          "                    ->  Bitmap Index Scan on ix_supplier_materials_supplier_id  (cost=0.00..4.31 rows=21 width=0) (actual time=0.005..0.005 rows=21 loops=1)",
+          "                          Index Cond: (supplier_id = 36)",
+          "                          Buffers: shared hit=1",
+          "Planning:",
+          "  Buffers: shared hit=10",
+          "Planning Time: 0.262 ms",
+          "Execution Time: 0.203 ms"
+        ]
+      }
+    ]
+  }
+}

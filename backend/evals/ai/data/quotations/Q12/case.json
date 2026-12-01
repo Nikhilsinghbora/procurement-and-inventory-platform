@@ -1,0 +1,71 @@
+{
+  "id": "Q12",
+  "title": "Typo in material name plus an extra unrequested line",
+  "tags": [
+    "typo",
+    "material-matching"
+  ],
+  "format": "text",
+  "channel": "WHATSAPP",
+  "subject": null,
+  "body": "Hydralic hose 1/2 inch R2 - Rs 410 per mtr, 100 mtr available. Also hose end fittings 1/2 BSP - Rs 85/nos (if reqd). GST 18%. Delivery 1 week.",
+  "attachments": [],
+  "context": {
+    "material_code": "HYD-HOSE-12R2",
+    "material_name": "Hydraulic Hose 1/2\" SAE 100R2AT",
+    "uom": "m",
+    "quantity": 100,
+    "specification": "1/2\" ID, SAE 100R2AT, 2-wire braid",
+    "required_by": "2026-12-15",
+    "supplier": "Shakti Hydraulics"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "valid_until": null,
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 7,
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "hose"
+        ],
+        "uom": {
+          "any_of": [
+            "m",
+            "mtr",
+            "meter",
+            "metre"
+          ]
+        },
+        "quantity_offered": 100,
+        "unit_price": 410,
+        "tax_percent": 18,
+        "matches_requested_material": true
+      },
+      {
+        "match": [
+          "fitting"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": null,
+        "unit_price": 85,
+        "tax_percent": 18,
+        "matches_requested_material": false
+      }
+    ]
+  }
+}

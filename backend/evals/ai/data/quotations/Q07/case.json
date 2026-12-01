@@ -1,0 +1,61 @@
+{
+  "id": "Q07",
+  "title": "Price quoted inclusive of GST",
+  "tags": [
+    "gst-inclusive"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "Rate for L-100 coupling",
+  "body": "Dear Purchase Team,\nJaw coupling L-100 complete with spider: Rs. 1,180/- per piece inclusive of GST @18%. Qty 50 nos can be supplied within 4 days.\nRegards,\nSai Transmission",
+  "attachments": [],
+  "context": {
+    "material_code": "CPL-L100",
+    "material_name": "Jaw Coupling L-100",
+    "uom": "nos",
+    "quantity": 50,
+    "specification": "L-100, with NBR spider",
+    "required_by": "2026-12-15",
+    "supplier": "Sai Transmission Products"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": null,
+      "valid_until": null,
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 4,
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "l-100"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pc",
+            "pcs",
+            "piece"
+          ]
+        },
+        "quantity_offered": 50,
+        "unit_price": {
+          "any_of": [
+            1000,
+            1180
+          ]
+        },
+        "tax_percent": 18,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "Q03",
+  "title": "Excel, three lines, only one requested",
+  "tags": [
+    "xlsx",
+    "multi-line",
+    "material-matching"
+  ],
+  "format": "xlsx",
+  "channel": "EMAIL",
+  "subject": "Quotation for fasteners",
+  "body": "Dear Sir, please find attached our quotation against your enquiry. Regards, Apex Fasteners",
+  "attachments": [
+    {
+      "filename": "AF-Q-2026-0457.xlsx",
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    }
+  ],
+  "context": {
+    "material_code": "FST-HB-M12X50",
+    "material_name": "Hex Bolt M12x50 HT 8.8 Zinc Plated",
+    "uom": "nos",
+    "quantity": 5000,
+    "specification": "M12x50, grade 8.8, zinc plated",
+    "required_by": "2026-12-15",
+    "supplier": "Apex Fasteners Mfg Co"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "AF/Q/2026/0457",
+      "quote_date": "2026-11-23",
+      "valid_until": {
+        "any_of": [
+          "2026-12-23",
+          null
+        ]
+      },
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": 45,
+      "delivery_days": 10,
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "m12",
+          "50"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 5000,
+        "unit_price": 6.4,
+        "tax_percent": 18,
+        "line_total": 32000,
+        "matches_requested_material": true
+      },
+      {
+        "match": [
+          "m16"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 3000,
+        "unit_price": 11.2,
+        "tax_percent": 18,
+        "line_total": 33600,
+        "matches_requested_material": false
+      },
+      {
+        "match": [
+          "washer"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 5000,
+        "unit_price": 0.85,
+        "tax_percent": 18,
+        "line_total": 4250,
+        "matches_requested_material": false
+      }
+    ]
+  }
+}

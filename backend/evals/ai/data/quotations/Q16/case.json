@@ -1,0 +1,78 @@
+{
+  "id": "Q16",
+  "title": "CSV attachment with two lines",
+  "tags": [
+    "csv",
+    "multi-line"
+  ],
+  "format": "csv",
+  "channel": "EMAIL",
+  "subject": "Rates",
+  "body": "Rates attached. Delivery ex-stock (2 days). Freight free.",
+  "attachments": [
+    {
+      "filename": "rates.csv",
+      "content_type": "text/csv"
+    }
+  ],
+  "context": {
+    "material_code": "ABR-CW-355",
+    "material_name": "Cutting Wheel 355x3x25.4",
+    "uom": "nos",
+    "quantity": 100,
+    "specification": "355 x 3 x 25.4 mm, for steel",
+    "required_by": "2026-12-15",
+    "supplier": "Norton Distributor - Bhosari"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 2,
+      "freight": {
+        "any_of": [
+          0,
+          null
+        ]
+      }
+    },
+    "items": [
+      {
+        "match": [
+          "grinding"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 250,
+        "unit_price": 96,
+        "tax_percent": 18,
+        "matches_requested_material": false
+      },
+      {
+        "match": [
+          "cutting"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 100,
+        "unit_price": 148,
+        "tax_percent": 18,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

@@ -73,12 +73,22 @@ def _files(files: list[UploadFile] | None) -> list[tuple[str, str, bytes]]:
     return out
 
 
-def _receipt_out(db, g: GoodsReceipt) -> ReceiptOut:
+def _names(db, ids) -> dict[int, str]:
+    """User names for a page in one query (the identity map holds rows only weakly, so
+    per-row db.get() re-queried the same users)."""
+    ids = {i for i in ids if i}
+    if not ids:
+        return {}
+    return dict(db.execute(select(User.id, User.full_name).where(User.id.in_(ids))).all())
+
+
+def _receipt_out(db, g: GoodsReceipt, names: dict[int, str] | None = None) -> ReceiptOut:
+    name = (lambda uid: names.get(uid)) if names is not None else (lambda uid: _name(db, uid))
     o = ReceiptOut.model_validate(g)
     o.po_number = g.po.number
-    o.received_by_name = _name(db, g.received_by_id)
+    o.received_by_name = name(g.received_by_id)
     if o.inspection:
-        o.inspection.inspector_name = _name(db, g.inspection.inspector_id)
+        o.inspection.inspector_name = name(g.inspection.inspector_id)
     return o
 
 
@@ -108,7 +118,12 @@ def list_receipts(
         stmt = stmt.where(GoodsReceipt.kind == kind)
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     rows = db.scalars(stmt.order_by(GoodsReceipt.id.desc()).limit(limit).offset(offset)).all()
-    return Page(items=[_receipt_out(db, g) for g in rows], total=total, limit=limit, offset=offset)
+    uids = [g.received_by_id for g in rows]
+    uids += [g.inspection.inspector_id for g in rows if g.inspection]
+    names = _names(db, uids)
+    return Page(
+        items=[_receipt_out(db, g, names) for g in rows], total=total, limit=limit, offset=offset
+    )
 
 
 @router.post("/receipts", response_model=ReceiptOut, status_code=201)
@@ -337,9 +352,7 @@ def list_invoices(
         stmt = stmt.where(SupplierInvoice.supplier_id == supplier_id)
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     rows = db.scalars(stmt.order_by(SupplierInvoice.id.desc()).limit(limit).offset(offset)).all()
-    recs: dict[int, dict] = {}
-    for po in {r.po_id: r.po for r in rows}.values():
-        recs.update(invoices.reconcile_po(db, po))
+    recs = invoices.reconcile_many(db, [r.po for r in rows])
     return Page(
         items=[_invoice_out(db, r, recs.get(r.id)) for r in rows],
         total=total,

@@ -22,7 +22,12 @@ def engine_kwargs(url: str) -> dict:
     s = get_settings()
     kw: dict = {"pool_pre_ping": True}
     if url.startswith("postgresql"):
-        kw.update(pool_size=s.db_pool_size, max_overflow=s.db_max_overflow, pool_recycle=1800)
+        kw.update(
+            pool_size=s.db_pool_size,
+            max_overflow=s.db_max_overflow,
+            pool_timeout=s.db_pool_timeout,
+            pool_recycle=1800,
+        )
         if uses_transaction_pooler(url, s.db_transaction_pooler):
             # psycopg prepares statements after 5 runs; a transaction pooler may hand the next
             # query to another server connection where that statement doesn't exist.

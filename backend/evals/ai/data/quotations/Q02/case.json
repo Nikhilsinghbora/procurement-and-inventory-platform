@@ -1,0 +1,69 @@
+{
+  "id": "Q02",
+  "title": "Terse WhatsApp, freight inclusive, advance payment",
+  "tags": [
+    "whatsapp",
+    "freight-inclusive"
+  ],
+  "format": "text",
+  "channel": "WHATSAPP",
+  "subject": null,
+  "body": "Hi sir, bearing 6205 ZZ (SKF) rate 145/pc + 18% gst. 500 nos ready stock. Dispatch 3 days. Freight inclusive upto ur plant. Payment 50% advance bal against delivery. -Ravi, Deccan Bearings",
+  "attachments": [],
+  "context": {
+    "material_code": "BRG-6205ZZ",
+    "material_name": "Ball Bearing 6205 ZZ",
+    "uom": "nos",
+    "quantity": 500,
+    "specification": "6205 ZZ, SKF/FAG/NBC make",
+    "required_by": "2026-12-15",
+    "supplier": "Deccan Bearings & Fasteners"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": null,
+      "quote_date": null,
+      "valid_until": null,
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": {
+        "any_of": [
+          0,
+          null
+        ]
+      },
+      "delivery_days": 3,
+      "freight": {
+        "any_of": [
+          0,
+          null
+        ]
+      }
+    },
+    "items": [
+      {
+        "match": [
+          "6205"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pc",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 500,
+        "unit_price": 145,
+        "tax_percent": 18,
+        "line_total": null,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

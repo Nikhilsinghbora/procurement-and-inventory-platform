@@ -1,0 +1,592 @@
+{
+ "_doc": "Hand-curated supplier performance facts, exactly the shape of performance._facts(). required_mentions: each inner list is a set of synonyms; at least one must appear (case-insensitive) in the AI text.",
+ "fixtures": [
+  {
+   "id": "P01",
+   "title": "Not rated, no override",
+   "facts": {
+    "supplier": "SUP-0021 Konkan Castings",
+    "calculated_grade": "NOT_RATED",
+    "calculated_score": null,
+    "scores": {
+     "delivery_reliability": null,
+     "quality_acceptance": null,
+     "price_competitiveness": null,
+     "responsiveness": null
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "100.00",
+      "sample": 1,
+      "min_sample": 3,
+      "pos_late": 0,
+      "avg_days_late": null,
+      "pos_evaluated": 1,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 1,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "100.00",
+      "sample": 1,
+      "min_sample": 3,
+      "lots_inspected": 1,
+      "replacement_cases": 0,
+      "lots_fully_accepted": 1,
+      "lots_with_rejection": 0,
+      "cases_with_write_off": 0
+     },
+     "price": {
+      "score": null,
+      "sample": 0,
+      "min_sample": 2,
+      "times_lowest": 0,
+      "quotes_compared": 0,
+      "quotes_without_competition": 0
+     },
+     "responsiveness": {
+      "score": null,
+      "sample": 0,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 0,
+      "answered_late": 0,
+      "rfqs_evaluated": 0,
+      "answered_on_time": 0,
+      "median_response_hours": null,
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {
+     "price": "needs at least 2, has 0",
+     "quality": "needs at least 3, has 1",
+     "delivery": "needs at least 3, has 1",
+     "responsiveness": "needs at least 2, has 0"
+    },
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": null
+   },
+   "required_mentions": [
+    [
+     "not rated",
+     "not yet rated",
+     "no rating",
+     "insufficient",
+     "not enough"
+    ]
+   ]
+  },
+  {
+   "id": "P02",
+   "title": "Grade A, all metrics scored",
+   "facts": {
+    "supplier": "SUP-0005 Pune Precision Bearings",
+    "calculated_grade": "A",
+    "calculated_score": "92.15",
+    "scores": {
+     "delivery_reliability": "95.00",
+     "quality_acceptance": "99.20",
+     "price_competitiveness": "84.00",
+     "responsiveness": "85.00"
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "95.00",
+      "sample": 20,
+      "min_sample": 3,
+      "pos_late": 1,
+      "avg_days_late": "2",
+      "pos_evaluated": 20,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 19,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "99.20",
+      "sample": 24,
+      "min_sample": 3,
+      "lots_inspected": 24,
+      "replacement_cases": 0,
+      "lots_fully_accepted": 23,
+      "lots_with_rejection": 1,
+      "cases_with_write_off": 0
+     },
+     "price": {
+      "score": "84.00",
+      "sample": 6,
+      "min_sample": 2,
+      "times_lowest": 4,
+      "quotes_compared": 6,
+      "quotes_without_competition": 0
+     },
+     "responsiveness": {
+      "score": "85.00",
+      "sample": 10,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 1,
+      "answered_late": 1,
+      "rfqs_evaluated": 10,
+      "answered_on_time": 8,
+      "median_response_hours": "6.5",
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {},
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": null
+   },
+   "required_mentions": [
+    [
+     "grade a",
+     "a grade",
+     "rated a",
+     "an a",
+     "'a'",
+     "\"a\""
+    ]
+   ]
+  },
+  {
+   "id": "P03",
+   "title": "Grade C, poor delivery",
+   "facts": {
+    "supplier": "SUP-0014 Shirdi Belts & Pulleys",
+    "calculated_grade": "C",
+    "calculated_score": "61.00",
+    "scores": {
+     "delivery_reliability": "58.40",
+     "quality_acceptance": "91.00",
+     "price_competitiveness": "72.00",
+     "responsiveness": "60.00"
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "58.40",
+      "sample": 12,
+      "min_sample": 3,
+      "pos_late": 6,
+      "avg_days_late": "6.2",
+      "pos_evaluated": 12,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 1,
+      "pos_fully_on_time": 6,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "91.00",
+      "sample": 10,
+      "min_sample": 3,
+      "lots_inspected": 10,
+      "replacement_cases": 1,
+      "lots_fully_accepted": 8,
+      "lots_with_rejection": 2,
+      "cases_with_write_off": 0
+     },
+     "price": {
+      "score": "72.00",
+      "sample": 5,
+      "min_sample": 2,
+      "times_lowest": 1,
+      "quotes_compared": 5,
+      "quotes_without_competition": 0
+     },
+     "responsiveness": {
+      "score": "60.00",
+      "sample": 8,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 2,
+      "answered_late": 2,
+      "rfqs_evaluated": 8,
+      "answered_on_time": 4,
+      "median_response_hours": "30",
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {},
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": null
+   },
+   "required_mentions": [
+    [
+     "grade c",
+     "c grade",
+     "rated c",
+     "'c'",
+     "\"c\""
+    ],
+    [
+     "deliver"
+    ]
+   ]
+  },
+  {
+   "id": "P04",
+   "title": "Grade B with price not scored",
+   "facts": {
+    "supplier": "SUP-0011 Kalyani Metals",
+    "calculated_grade": "B",
+    "calculated_score": "79.00",
+    "scores": {
+     "delivery_reliability": "85.00",
+     "quality_acceptance": "94.00",
+     "price_competitiveness": null,
+     "responsiveness": "70.00"
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "85.00",
+      "sample": 6,
+      "min_sample": 3,
+      "pos_late": 1,
+      "avg_days_late": "3",
+      "pos_evaluated": 6,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 5,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "94.00",
+      "sample": 5,
+      "min_sample": 3,
+      "lots_inspected": 5,
+      "replacement_cases": 0,
+      "lots_fully_accepted": 4,
+      "lots_with_rejection": 1,
+      "cases_with_write_off": 0
+     },
+     "price": {
+      "score": null,
+      "sample": 1,
+      "min_sample": 2,
+      "times_lowest": 0,
+      "quotes_compared": 1,
+      "quotes_without_competition": 3
+     },
+     "responsiveness": {
+      "score": "70.00",
+      "sample": 4,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 0,
+      "answered_late": 1,
+      "rfqs_evaluated": 4,
+      "answered_on_time": 3,
+      "median_response_hours": null,
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {
+     "price": "needs at least 2, has 1"
+    },
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": null
+   },
+   "required_mentions": [
+    [
+     "grade b",
+     "b grade",
+     "rated b",
+     "'b'",
+     "\"b\""
+    ],
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "id": "P05",
+   "title": "Grade D, repeated quality rejections",
+   "facts": {
+    "supplier": "SUP-0022 Sangli Rubber Works",
+    "calculated_grade": "D",
+    "calculated_score": "48.60",
+    "scores": {
+     "delivery_reliability": "62.00",
+     "quality_acceptance": "71.50",
+     "price_competitiveness": "55.00",
+     "responsiveness": null
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "62.00",
+      "sample": 9,
+      "min_sample": 3,
+      "pos_late": 4,
+      "avg_days_late": "9",
+      "pos_evaluated": 9,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 5,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "71.50",
+      "sample": 11,
+      "min_sample": 3,
+      "lots_inspected": 11,
+      "replacement_cases": 4,
+      "lots_fully_accepted": 5,
+      "lots_with_rejection": 6,
+      "cases_with_write_off": 2
+     },
+     "price": {
+      "score": "55.00",
+      "sample": 3,
+      "min_sample": 2,
+      "times_lowest": 0,
+      "quotes_compared": 3,
+      "quotes_without_competition": 0
+     },
+     "responsiveness": {
+      "score": null,
+      "sample": 1,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 0,
+      "answered_late": 0,
+      "rfqs_evaluated": 1,
+      "answered_on_time": 1,
+      "median_response_hours": null,
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {
+     "responsiveness": "needs at least 2, has 1"
+    },
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": null
+   },
+   "required_mentions": [
+    [
+     "grade d",
+     "d grade",
+     "rated d",
+     "'d'",
+     "\"d\""
+    ],
+    [
+     "quality",
+     "reject"
+    ],
+    [
+     "responsiveness",
+     "respons"
+    ]
+   ]
+  },
+  {
+   "id": "P06",
+   "title": "Not rated but manager override to B",
+   "facts": {
+    "supplier": "SUP-0002 Deccan Bearings & Fasteners",
+    "calculated_grade": "NOT_RATED",
+    "calculated_score": null,
+    "scores": {
+     "delivery_reliability": null,
+     "quality_acceptance": null,
+     "price_competitiveness": null,
+     "responsiveness": null
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "100.00",
+      "sample": 1,
+      "min_sample": 3,
+      "pos_late": 0,
+      "avg_days_late": null,
+      "pos_evaluated": 1,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 1,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "96.67",
+      "sample": 2,
+      "min_sample": 3,
+      "lots_inspected": 2,
+      "replacement_cases": 1,
+      "lots_fully_accepted": 1,
+      "lots_with_rejection": 1,
+      "cases_with_write_off": 1
+     },
+     "price": {
+      "score": null,
+      "sample": 0,
+      "min_sample": 2,
+      "times_lowest": 0,
+      "quotes_compared": 0,
+      "quotes_without_competition": 1
+     },
+     "responsiveness": {
+      "score": null,
+      "sample": 0,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 0,
+      "answered_late": 0,
+      "rfqs_evaluated": 0,
+      "answered_on_time": 0,
+      "median_response_hours": null,
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {
+     "price": "needs at least 2, has 0",
+     "quality": "needs at least 3, has 2",
+     "delivery": "needs at least 3, has 1",
+     "responsiveness": "needs at least 2, has 0"
+    },
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": {
+     "grade": "B",
+     "reason": "Plant visit 28-Nov: good process control, rating reflects 1 delivery only",
+     "valid_until": null,
+     "by_id": 6,
+     "at": "2026-11-20T11:05:00+05:30",
+     "calculated_grade_at_override": "NOT_RATED",
+     "calculated_changed_since": false
+    }
+   },
+   "required_mentions": [
+    [
+     "override",
+     "overrode",
+     "overridden"
+    ],
+    [
+     "plant visit",
+     "process control"
+    ]
+   ]
+  },
+  {
+   "id": "P07",
+   "title": "Calculated A overridden down to C, calculated grade changed since",
+   "facts": {
+    "supplier": "SUP-0017 Deccan Steel Rolling",
+    "calculated_grade": "A",
+    "calculated_score": "87.00",
+    "scores": {
+     "delivery_reliability": "89.00",
+     "quality_acceptance": "98.00",
+     "price_competitiveness": "70.00",
+     "responsiveness": "80.00"
+    },
+    "weights": {
+     "price": 15,
+     "quality": 35,
+     "delivery": 35,
+     "responsiveness": 15
+    },
+    "metrics": {
+     "delivery": {
+      "score": "89.00",
+      "sample": 15,
+      "min_sample": 3,
+      "pos_late": 2,
+      "avg_days_late": "1.5",
+      "pos_evaluated": 15,
+      "pos_not_yet_due": 0,
+      "pos_overdue_open": 0,
+      "pos_fully_on_time": 13,
+      "pos_without_promised_date": 0
+     },
+     "quality": {
+      "score": "98.00",
+      "sample": 14,
+      "min_sample": 3,
+      "lots_inspected": 14,
+      "replacement_cases": 0,
+      "lots_fully_accepted": 13,
+      "lots_with_rejection": 1,
+      "cases_with_write_off": 0
+     },
+     "price": {
+      "score": "70.00",
+      "sample": 4,
+      "min_sample": 2,
+      "times_lowest": 1,
+      "quotes_compared": 4,
+      "quotes_without_competition": 0
+     },
+     "responsiveness": {
+      "score": "80.00",
+      "sample": 5,
+      "min_sample": 2,
+      "declined": 0,
+      "no_response": 0,
+      "answered_late": 1,
+      "rfqs_evaluated": 5,
+      "answered_on_time": 4,
+      "median_response_hours": null,
+      "awaiting_within_deadline": 0
+     }
+    },
+    "not_scored": {},
+    "window": "2025-11-30 to 2026-11-30",
+    "manager_override": {
+     "grade": "C",
+     "reason": "GST registration under scrutiny; finance hold until cleared",
+     "valid_until": "2027-01-31",
+     "by_id": 6,
+     "at": "2026-11-20T11:05:00+05:30",
+     "calculated_grade_at_override": "B",
+     "calculated_changed_since": true
+    }
+   },
+   "required_mentions": [
+    [
+     "override",
+     "overrode",
+     "overridden"
+    ],
+    [
+     "gst"
+    ]
+   ]
+  }
+ ]
+}

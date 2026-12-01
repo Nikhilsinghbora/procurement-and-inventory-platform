@@ -1,0 +1,32 @@
+{
+  "id": "Q11",
+  "title": "Supplier declines to quote",
+  "tags": [
+    "declined"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "RE: Enquiry O-ring kit",
+  "body": "Dear Sir, we regret to inform that we are unable to quote for the Nitrile O-ring kit as the item is discontinued by our principal. We will inform you if an equivalent becomes available. Regards, Bharat Seals",
+  "attachments": [],
+  "context": {
+    "material_code": "ORK-NBR-KIT",
+    "material_name": "Nitrile O-ring Kit 382 pcs",
+    "uom": "set",
+    "quantity": 25,
+    "specification": "NBR 70 shore, metric kit",
+    "required_by": "2026-12-15",
+    "supplier": "Bharat Seals"
+  },
+  "expected": {
+    "is_quotation": {
+      "any_of": [
+        true,
+        false
+      ]
+    },
+    "declined": true,
+    "header": {},
+    "items": []
+  }
+}

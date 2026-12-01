@@ -101,8 +101,16 @@ def get_case(db: Session, case_id: int, lock: bool = False) -> ReplacementCase:
 
 
 # ---------------------------------------------------------------- PO quantity picture
-def po_lines(db: Session, po: PurchaseOrder) -> dict[int, dict]:
-    """Per PO line: ordered vs received / accepted / rejected / replaced / written off."""
+def po_lines(
+    db: Session,
+    po: PurchaseOrder,
+    receipts: list[GoodsReceipt] | None = None,
+    cases: list[ReplacementCase] | None = None,
+) -> dict[int, dict]:
+    """Per PO line: ordered vs received / accepted / rejected / replaced / written off.
+
+    `receipts` (non-cancelled) and `cases` may be passed in when many POs are processed at once
+    (see invoices.prefetch_po_facts); otherwise they are loaded here."""
     cur = po.current
     out: dict[int, dict] = {}
     for it in cur.items:
@@ -125,11 +133,14 @@ def po_lines(db: Session, po: PurchaseOrder) -> dict[int, dict]:
             "replacement_outstanding": ZERO,
             "open_cases": 0,
         }
-    receipts = db.scalars(
-        select(GoodsReceipt).where(
-            GoodsReceipt.po_id == po.id, GoodsReceipt.status != ReceiptStatus.CANCELLED.value
-        )
-    ).all()
+    if receipts is None:
+        receipts = db.scalars(
+            select(GoodsReceipt).where(
+                GoodsReceipt.po_id == po.id, GoodsReceipt.status != ReceiptStatus.CANCELLED.value
+            )
+        ).all()
+    if cases is None:
+        cases = db.scalars(select(ReplacementCase).where(ReplacementCase.po_id == po.id)).all()
     for g in receipts:
         repl = g.kind == ReceiptKind.REPLACEMENT.value
         for ln in g.lines:
@@ -148,7 +159,7 @@ def po_lines(db: Session, po: PurchaseOrder) -> dict[int, dict]:
             else:
                 row["accepted"] += ln.quantity_accepted
                 row["rejected"] += ln.quantity_rejected
-    for c in db.scalars(select(ReplacementCase).where(ReplacementCase.po_id == po.id)):
+    for c in cases:
         row = out.get(c.po_line_no)
         if row is None:
             continue

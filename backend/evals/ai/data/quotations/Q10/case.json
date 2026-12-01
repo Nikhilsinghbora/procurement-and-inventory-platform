@@ -1,0 +1,27 @@
+{
+  "id": "Q10",
+  "title": "Acknowledgement, not a quotation",
+  "tags": [
+    "non-quotation"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "RE: RFQ-EVAL-Q10",
+  "body": "Dear Team,\nReceived your RFQ RFQ-EVAL-Q10. Our sales engineer will visit your plant on Thursday to understand the drawing, and we will send our best offer by Monday.\nRegards,\nOm Sai Engineering Works",
+  "attachments": [],
+  "context": {
+    "material_code": "FAB-DRW-118",
+    "material_name": "Fabricated Bracket DRW-118",
+    "uom": "nos",
+    "quantity": 40,
+    "specification": "As per drawing DRW-118 rev B",
+    "required_by": "2026-12-15",
+    "supplier": "Om Sai Engineering Works"
+  },
+  "expected": {
+    "is_quotation": false,
+    "declined": false,
+    "header": {},
+    "items": []
+  }
+}

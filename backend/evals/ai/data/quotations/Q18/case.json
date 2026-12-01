@@ -1,0 +1,53 @@
+{
+  "id": "Q18",
+  "title": "Email revises the price in the attached PDF",
+  "tags": [
+    "pdf",
+    "conflict"
+  ],
+  "format": "pdf",
+  "channel": "EMAIL",
+  "subject": "Revised rate - SW/Q/0912",
+  "body": "Dear Sir,\nFurther to our attached quotation SW/Q/0912, please note the revised rate Rs 64.00/kg (instead of 66.00 shown in the PDF) due to reduced steel prices. All other terms remain the same.\nRegards, Sahyadri Wires",
+  "attachments": [
+    {
+      "filename": "SW-Q-0912.pdf",
+      "content_type": "application/pdf"
+    }
+  ],
+  "context": {
+    "material_code": "WIRE-GI-4",
+    "material_name": "GI Wire 4mm",
+    "uom": "kg",
+    "quantity": 800,
+    "specification": "GI, 4 mm, heavy coating",
+    "required_by": "2026-12-15",
+    "supplier": "Sahyadri Wires"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "SW/Q/0912",
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 8
+    },
+    "items": [
+      {
+        "match": [
+          "wire"
+        ],
+        "uom": "kg",
+        "quantity_offered": 800,
+        "unit_price": 64,
+        "tax_percent": 18,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "Q14",
+  "title": "PDF offering a different grade (spec deviation)",
+  "tags": [
+    "pdf",
+    "spec-deviation"
+  ],
+  "format": "pdf",
+  "channel": "EMAIL",
+  "subject": "Quotation SGST/2611/131",
+  "body": "Sir, attached please find our quotation. Note EN8 40mm is not available; we have offered EN9.",
+  "attachments": [
+    {
+      "filename": "SGST-2611-131.pdf",
+      "content_type": "application/pdf"
+    }
+  ],
+  "context": {
+    "material_code": "STL-EN8-40",
+    "material_name": "EN8 Bright Bar 40mm",
+    "uom": "kg",
+    "quantity": 1500,
+    "specification": "EN8, 40 mm, bright drawn, h9",
+    "required_by": "2026-12-15",
+    "supplier": "Shree Ganesh Steel Traders"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "SGST/2611/131",
+      "quote_date": "2026-11-27",
+      "valid_until": "2026-12-07",
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": 30,
+      "delivery_days": 5,
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "en9"
+        ],
+        "uom": "kg",
+        "quantity_offered": 1500,
+        "unit_price": 74,
+        "tax_percent": 18,
+        "line_total": 111000,
+        "complies_with_spec": false
+      }
+    ]
+  }
+}

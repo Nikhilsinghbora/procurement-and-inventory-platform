@@ -255,8 +255,9 @@ class ProcurementRequirement(Base):
     cancel_reason: Mapped[str | None] = mapped_column(Text)
 
     material: Mapped[Material] = relationship(lazy="joined")
+    # Loaded on access (lists that need it use selectinload); see docs/decisions.md D58.
     lines: Mapped[list["ProcurementRequirementLine"]] = relationship(
-        back_populates="requirement", lazy="selectin", order_by="ProcurementRequirementLine.id"
+        back_populates="requirement", order_by="ProcurementRequirementLine.id"
     )
 
     @property

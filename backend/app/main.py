@@ -4,7 +4,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from app.api.routes import (
     audit,
@@ -73,6 +74,24 @@ def create_app() -> FastAPI:
                 }
             },
         )
+
+    def _busy(code: str, message: str) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            headers={"Retry-After": "2"},
+            content={"error": {"code": code, "message": message, "details": {}}},
+        )
+
+    @app.exception_handler(PoolTimeout)
+    async def _pool_timeout(_: Request, exc: PoolTimeout):
+        # Every DB connection of this worker is busy: fail fast and let the client retry,
+        # instead of a 500 after a long wait (load test, decisions D58).
+        return _busy("server_busy", "The server is busy. Please retry in a moment.")
+
+    @app.exception_handler(OperationalError)
+    async def _db_unavailable(_: Request, exc: OperationalError):
+        # Connection lost / database unreachable: transient, not a business-rule violation.
+        return _busy("database_unavailable", "The database is temporarily unavailable.")
 
     @app.exception_handler(DBAPIError)
     async def _dbapi(_: Request, exc: DBAPIError):

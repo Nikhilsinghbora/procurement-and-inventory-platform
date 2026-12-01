@@ -1,7 +1,9 @@
+from collections import defaultdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import DB, require
 from app.api.routes.requisitions import shortage_brief
@@ -10,9 +12,12 @@ from app.core.rbac import P
 from app.models import (
     MaterialRequisition,
     ProcurementRequirement,
+    ProcurementRequirementLine,
     ProcurementRequirementVersion,
     Rfq,
     RfqStatus,
+    ShortageStatus,
+    ShortageTicket,
     User,
 )
 from app.schemas import (
@@ -44,9 +49,17 @@ def _latest_rfq(db, req_id: int) -> Rfq | None:
     ).first()
 
 
-def to_out(db, r: ProcurementRequirement, detail: bool = False):
-    rfq = _latest_rfq(db, r.id)
-    waiting = svc.waiting_demand(db, r.material_id) if r.status != "CANCELLED" else []
+_UNSET = object()
+
+
+def to_out(db, r: ProcurementRequirement, detail: bool = False, rfq=_UNSET, waiting=_UNSET):
+    """rfq / waiting may be supplied pre-batched by list endpoints (see _list_context)."""
+    if rfq is _UNSET:
+        rfq = _latest_rfq(db, r.id)
+    if r.status == "CANCELLED":
+        waiting = []
+    elif waiting is _UNSET:
+        waiting = svc.waiting_demand(db, r.material_id)
     data = dict(
         id=r.id,
         number=r.number,
@@ -118,9 +131,51 @@ def list_requirements(
         stmt = stmt.where(ProcurementRequirement.material_id == material_id)
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     rows = db.scalars(
-        stmt.order_by(ProcurementRequirement.id.desc()).limit(limit).offset(offset)
+        stmt.options(
+            selectinload(ProcurementRequirement.lines).selectinload(
+                ProcurementRequirementLine.shortage
+            )
+        )
+        .order_by(ProcurementRequirement.id.desc())
+        .limit(limit)
+        .offset(offset)
     ).all()
-    return Page(items=[to_out(db, r) for r in rows], total=total, limit=limit, offset=offset)
+    rfqs, waiting = _list_context(db, rows)
+    return Page(
+        items=[to_out(db, r, rfq=rfqs.get(r.id), waiting=waiting[r.material_id]) for r in rows],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def _list_context(db, rows) -> tuple[dict[int, Rfq], dict[int, list]]:
+    """Latest RFQ per requirement and waiting (unlinked open) demand per material, for a whole
+    page in two queries — same rules as _latest_rfq() and svc.waiting_demand()."""
+    latest: dict[int, Rfq] = {}
+    waiting: dict[int, list] = defaultdict(list)
+    if not rows:
+        return latest, waiting
+    for rfq in db.scalars(
+        select(Rfq)
+        .where(
+            Rfq.requirement_id.in_([r.id for r in rows]),
+            Rfq.status.in_([RfqStatus.DRAFT.value, RfqStatus.SENT.value, RfqStatus.CLOSED.value]),
+        )
+        .order_by(Rfq.id.desc())
+    ):
+        latest.setdefault(rfq.requirement_id, rfq)
+    for t in db.scalars(
+        select(ShortageTicket)
+        .where(
+            ShortageTicket.material_id.in_({r.material_id for r in rows}),
+            ShortageTicket.status == ShortageStatus.OPEN.value,
+        )
+        .order_by(ShortageTicket.id)
+    ):
+        if t.requirement_line is None or not t.requirement_line.is_active:
+            waiting[t.material_id].append(t)
+    return latest, waiting
 
 
 def _get(db, rid: int) -> ProcurementRequirement:

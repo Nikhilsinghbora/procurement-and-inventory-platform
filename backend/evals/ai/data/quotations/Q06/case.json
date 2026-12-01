@@ -1,0 +1,63 @@
+{
+  "id": "Q06",
+  "title": "Priced per tonne while RFQ is in kg (must not convert)",
+  "tags": [
+    "unit-conversion"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "RE: Enquiry HR sheet 3mm - Ref MSS/HR/559 dt 27-11-2026",
+  "body": "Sir,\nOur best rate for HR Sheet 3mm IS 2062 E250: Rs 62,000 per MT + GST 18%.\nQuantity: 5 MT. Delivery 15 days.\nFreight Rs 4,500 per trip to your Chakan plant.\nValidity 3 days only due to market volatility.\nRef: MSS/HR/559 dated 27-11-2026\n- Maharashtra Steel Syndicate",
+  "attachments": [],
+  "context": {
+    "material_code": "STL-HR3-E250",
+    "material_name": "HR Sheet 3mm IS 2062 E250",
+    "uom": "kg",
+    "quantity": 5000,
+    "specification": "IS 2062 E250BR, 3 mm",
+    "required_by": "2026-12-15",
+    "supplier": "Maharashtra Steel Syndicate"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "MSS/HR/559",
+      "quote_date": "2026-11-27",
+      "valid_until": {
+        "any_of": [
+          "2026-11-30",
+          null
+        ]
+      },
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 15,
+      "freight": 4500
+    },
+    "items": [
+      {
+        "match": [
+          "hr"
+        ],
+        "uom": {
+          "any_of": [
+            "mt",
+            "tonne",
+            "ton",
+            "t"
+          ]
+        },
+        "quantity_offered": 5,
+        "unit_price": 62000,
+        "tax_percent": 18,
+        "line_total": null,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "Q15",
+  "title": "Indian digit grouping, weeks range, freight to pay",
+  "tags": [
+    "indian-numbers",
+    "weeks"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "Offer for 7.5 HP motors",
+  "body": "Supply of Electric Motor 7.5 HP 4-pole foot mounted (Crompton, IE2)\nQty: 3 nos\nUnit price: Rs 41,666.67\nTotal: Rs 1,25,000.00 + GST 18%\nDelivery: 4 to 5 weeks\nPayment: 60 days\nFreight: to pay",
+  "attachments": [],
+  "context": {
+    "material_code": "MTR-7.5HP-4P",
+    "material_name": "Induction Motor 7.5 HP 4 Pole Foot Mounted",
+    "uom": "nos",
+    "quantity": 3,
+    "specification": "7.5 HP, 4 pole, B3, IE2",
+    "required_by": "2026-12-15",
+    "supplier": "Crompton Authorised Dealer - Pune"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": 60,
+      "delivery_days": {
+        "any_of": [
+          28,
+          35,
+          null
+        ]
+      },
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "motor"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 3,
+        "unit_price": 41666.67,
+        "tax_percent": 18,
+        "line_total": 125000,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

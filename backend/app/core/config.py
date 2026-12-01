@@ -23,8 +23,11 @@ class Settings(BaseSettings):
     # Transaction-mode poolers (Supabase Supavisor, PgBouncer) cannot keep prepared statements.
     # None = auto-detect from the URL (port 6543).
     db_transaction_pooler: bool | None = None
-    db_pool_size: int = 5
+    # Per worker process. Keep workers x (pool + overflow) under the database/pooler limit.
+    db_pool_size: int = 10
     db_max_overflow: int = 10
+    # Seconds a request waits for a free connection before a 503 "server busy" (was 30 s → 500).
+    db_pool_timeout: int = 10
     redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret: str = Field(default=_DEFAULT_JWT_SECRET, min_length=32)

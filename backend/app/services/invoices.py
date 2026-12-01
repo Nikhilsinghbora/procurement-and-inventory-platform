@@ -14,11 +14,13 @@ resolved (a replacement accepted, a credit note verified), the held amount can b
 Payment status is tracked separately from procurement/receipt status.
 """
 
+from collections import defaultdict
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import Conflict, DomainError, Forbidden, NotFound
 from app.core.rbac import P
@@ -27,12 +29,15 @@ from app.models import (
     CaseStatus,
     CreditNote,
     CreditNoteStatus,
+    GoodsReceipt,
     InvoiceApproval,
     InvoicePayment,
     InvoiceStatus,
     PaymentStatus,
     PoStatus,
     PurchaseOrder,
+    PurchaseOrderRevision,
+    ReceiptStatus,
     ReplacementCase,
     SupplierInvoice,
     SupplierInvoiceLine,
@@ -190,6 +195,72 @@ def record(
 
 
 # ---------------------------------------------------------------- three-way match
+@dataclass
+class PoFacts:
+    """Rows reconcile_po() needs, loaded for many POs in a handful of queries."""
+
+    receipts: dict[int, list[GoodsReceipt]] = field(default_factory=lambda: defaultdict(list))
+    cases: dict[int, list[ReplacementCase]] = field(default_factory=lambda: defaultdict(list))
+    invoices: dict[int, list[SupplierInvoice]] = field(default_factory=lambda: defaultdict(list))
+    credit_notes: dict[int, list[CreditNote]] = field(default_factory=lambda: defaultdict(list))
+    tolerance: Decimal | None = None
+
+
+def prefetch_po_facts(db: Session, po_ids) -> PoFacts:
+    """Batch-load everything reconcile_po() reads for these POs (list pages, finance report)."""
+    ids = sorted(set(po_ids))
+    f = PoFacts(tolerance=Decimal(int(settings_svc.get(db, "invoice.price_tolerance_percent"))))
+    if not ids:
+        return f
+    # Current revision + items are read through po.current.
+    db.scalars(
+        select(PurchaseOrder)
+        .where(PurchaseOrder.id.in_(ids))
+        .options(selectinload(PurchaseOrder.revisions).selectinload(PurchaseOrderRevision.items))
+    ).all()
+    for g in db.scalars(
+        select(GoodsReceipt)
+        .where(GoodsReceipt.po_id.in_(ids), GoodsReceipt.status != ReceiptStatus.CANCELLED.value)
+        .options(selectinload(GoodsReceipt.lines))
+        .order_by(GoodsReceipt.id)
+    ):
+        f.receipts[g.po_id].append(g)
+    for c in db.scalars(
+        select(ReplacementCase).where(ReplacementCase.po_id.in_(ids)).order_by(ReplacementCase.id)
+    ):
+        f.cases[c.po_id].append(c)
+    for inv in db.scalars(
+        select(SupplierInvoice)
+        .where(
+            SupplierInvoice.po_id.in_(ids),
+            SupplierInvoice.status != InvoiceStatus.REJECTED.value,
+        )
+        .options(selectinload(SupplierInvoice.lines))
+        .order_by(SupplierInvoice.id)
+    ):
+        f.invoices[inv.po_id].append(inv)
+    inv_ids = [i.id for lst in f.invoices.values() for i in lst]
+    if inv_ids:
+        for cn in db.scalars(
+            select(CreditNote).where(
+                CreditNote.invoice_id.in_(inv_ids),
+                CreditNote.status == CreditNoteStatus.VERIFIED.value,
+            )
+        ):
+            f.credit_notes[cn.invoice_id].append(cn)
+    return f
+
+
+def reconcile_many(db: Session, pos) -> dict[int, dict]:
+    """reconcile_po() for several POs, keyed by invoice id, with batched loading."""
+    pos = list({po.id: po for po in pos}.values())
+    facts = prefetch_po_facts(db, [po.id for po in pos])
+    out: dict[int, dict] = {}
+    for po in pos:
+        out.update(reconcile_po(db, po, facts))
+    return out
+
+
 def _po_invoices(db: Session, po_id: int) -> list[SupplierInvoice]:
     return list(
         db.scalars(
@@ -203,11 +274,15 @@ def _po_invoices(db: Session, po_id: int) -> list[SupplierInvoice]:
     )
 
 
-def _refund_eligible(db: Session, po_id: int) -> dict[int, Decimal]:
+def _refund_eligible(
+    db: Session, po_id: int, cases: list[ReplacementCase] | None = None
+) -> dict[int, Decimal]:
     """Rejected quantity the supplier will not replace (refund cases + written-off), per line:
     the quantity a credit note may be requested for."""
     out: dict[int, Decimal] = {}
-    for c in db.scalars(select(ReplacementCase).where(ReplacementCase.po_id == po_id)):
+    if cases is None:
+        cases = db.scalars(select(ReplacementCase).where(ReplacementCase.po_id == po_id)).all()
+    for c in cases:
         q = c.quantity_written_off
         if c.resolution == CaseResolution.REFUND.value and c.status != CaseStatus.CLOSED.value:
             q += c.quantity_outstanding
@@ -215,17 +290,27 @@ def _refund_eligible(db: Session, po_id: int) -> dict[int, Decimal]:
     return out
 
 
-def reconcile_po(db: Session, po: PurchaseOrder) -> dict[int, dict]:
-    """Reconciliation statement for every (non-rejected) invoice of a PO, keyed by invoice id."""
-    picture = receiving.po_lines(db, po)
-    tol = Decimal(int(settings_svc.get(db, "invoice.price_tolerance_percent")))
+def reconcile_po(db: Session, po: PurchaseOrder, facts: PoFacts | None = None) -> dict[int, dict]:
+    """Reconciliation statement for every (non-rejected) invoice of a PO, keyed by invoice id.
+
+    `facts` (from prefetch_po_facts) supplies pre-loaded rows; without it they are queried."""
+    if facts is not None:
+        cases = facts.cases.get(po.id, [])
+        picture = receiving.po_lines(db, po, receipts=facts.receipts.get(po.id, []), cases=cases)
+        tol = facts.tolerance
+        po_invoices = facts.invoices.get(po.id, [])
+    else:
+        cases = None
+        picture = receiving.po_lines(db, po)
+        tol = Decimal(int(settings_svc.get(db, "invoice.price_tolerance_percent")))
+        po_invoices = _po_invoices(db, po.id)
     # accepted quantity still available to be paid, per line (capped at ordered)
     remaining = {ln: min(r["accepted_total"], r["ordered"]) for ln, r in picture.items()}
     claimed_invoiced = {ln: ZERO for ln in picture}  # invoiced qty on earlier invoices
     freight_left = po.current.freight
-    refundable = _refund_eligible(db, po.id)
+    refundable = _refund_eligible(db, po.id, cases)
     results: dict[int, dict] = {}
-    for inv in _po_invoices(db, po.id):
+    for inv in po_invoices:
         lines = []
         flags = []
         inv_total = ZERO
@@ -363,18 +448,17 @@ def reconcile_po(db: Session, po: PurchaseOrder) -> dict[int, dict]:
                 }
             )
         payable = _m(pay_total + pay_freight)
-        cn_verified = sum(
-            (
-                cn.amount_received or ZERO
-                for cn in db.scalars(
-                    select(CreditNote).where(
-                        CreditNote.invoice_id == inv.id,
-                        CreditNote.status == CreditNoteStatus.VERIFIED.value,
-                    )
+        verified_cns = (
+            facts.credit_notes.get(inv.id, [])
+            if facts is not None
+            else db.scalars(
+                select(CreditNote).where(
+                    CreditNote.invoice_id == inv.id,
+                    CreditNote.status == CreditNoteStatus.VERIFIED.value,
                 )
-            ),
-            ZERO,
+            )
         )
+        cn_verified = sum((cn.amount_received or ZERO for cn in verified_cns), ZERO)
         disputed = max(computed - payable, ZERO)
         results[inv.id] = {
             "invoice_id": inv.id,

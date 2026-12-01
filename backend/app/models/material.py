@@ -48,8 +48,11 @@ class Material(Base):
     )
     updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
 
+    # Loaded on access only. Materials are joined into most PO/requirement/invoice rows, so an
+    # eager load here fired one extra query per row everywhere (load test: 2,048 SQL on /invoices).
+    # Endpoints that return barcodes ask for them with selectinload().
     barcodes: Mapped[list["MaterialBarcode"]] = relationship(
-        back_populates="material", lazy="selectin", order_by="MaterialBarcode.id"
+        back_populates="material", order_by="MaterialBarcode.id"
     )
 
 

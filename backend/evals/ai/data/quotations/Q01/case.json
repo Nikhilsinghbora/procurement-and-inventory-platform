@@ -1,0 +1,55 @@
+{
+  "id": "Q01",
+  "title": "Formal email, single line, freight extra",
+  "tags": [
+    "single-line",
+    "freight-separate"
+  ],
+  "format": "text",
+  "channel": "EMAIL",
+  "subject": "Quotation - MS Round Bar EN8 32mm - Ref SQ/2611/118",
+  "body": "Date: 24-11-2026\n\nDear Sir,\n\nWith reference to your RFQ RFQ-EVAL-Q01 dated 22-11-2026, we are pleased to quote as under:\n\nItem     : MS Round Bar EN8, 32 mm dia, bright\nQty      : 2000 kg\nRate     : Rs. 68.50 per kg (ex-works)\nGST      : 18% extra\nFreight  : Rs. 2,500 extra (lump sum, door delivery Pune)\nDelivery : within 7 days from PO\nPayment  : 30 days credit from date of invoice\nValidity : offer valid till 10-12-2026\n\nMill test certificate will be provided with material.\n\nRegards,\nSanjay Kulkarni\nShree Ganesh Steel Traders, Pimpri",
+  "attachments": [],
+  "context": {
+    "material_code": "STL-EN8-32",
+    "material_name": "MS Round Bar EN8 32mm",
+    "uom": "kg",
+    "quantity": 2000,
+    "specification": "EN8, 32 mm dia, bright drawn, MTC required",
+    "required_by": "2026-12-15",
+    "supplier": "Shree Ganesh Steel Traders"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "SQ/2611/118",
+      "quote_date": "2026-11-24",
+      "valid_until": "2026-12-10",
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": 30,
+      "delivery_days": 7,
+      "delivery_date": null,
+      "freight": 2500
+    },
+    "items": [
+      {
+        "match": [
+          "round",
+          "bar"
+        ],
+        "uom": "kg",
+        "quantity_offered": 2000,
+        "unit_price": 68.5,
+        "tax_percent": 18,
+        "line_total": null,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

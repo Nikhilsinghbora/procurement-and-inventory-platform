@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
 from app.core.errors import Conflict, DomainError, Forbidden, NotFound
@@ -432,6 +432,7 @@ def suggest_for_material(db: Session, material_id: int) -> list[dict]:
     }
     suppliers = db.scalars(
         select(Supplier)
+        .options(selectinload(Supplier.contacts))
         .where(Supplier.status == SupplierStatus.ACTIVE.value)
         .where(or_(Supplier.id.in_(list(mapped) or [-1]), Supplier.id.in_(list(history) or [-1])))
     ).all()

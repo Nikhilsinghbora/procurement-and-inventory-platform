@@ -1,0 +1,64 @@
+{
+  "id": "Q09",
+  "title": "Messy WhatsApp with self-correction and Hinglish",
+  "tags": [
+    "whatsapp",
+    "ambiguous"
+  ],
+  "format": "text",
+  "channel": "WHATSAPP",
+  "subject": null,
+  "body": "sir rate for ss304 pipe 1 inch sch40 - 72/- kg?? no sorry 720/- per mtr + gst 18. transport at actual. dispatch 10-12 din me. qty 120 mtr ok. pymt 15 days",
+  "attachments": [],
+  "context": {
+    "material_code": "SS-PIPE-1-S40",
+    "material_name": "SS304 Pipe 1 inch Sch 40",
+    "uom": "m",
+    "quantity": 120,
+    "specification": "SS304, 1\" NB, Sch 40, seamless",
+    "required_by": "2026-12-15",
+    "supplier": "Gujarat Pipes & Tubes"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": null,
+      "valid_until": null,
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "payment_days": 15,
+      "delivery_days": {
+        "any_of": [
+          10,
+          12,
+          null
+        ]
+      },
+      "freight": null
+    },
+    "items": [
+      {
+        "match": [
+          "pipe"
+        ],
+        "uom": {
+          "any_of": [
+            "m",
+            "mtr",
+            "meter",
+            "metre"
+          ]
+        },
+        "quantity_offered": 120,
+        "unit_price": 720,
+        "tax_percent": 18,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

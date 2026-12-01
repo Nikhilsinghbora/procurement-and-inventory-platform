@@ -1,0 +1,72 @@
+{
+  "id": "Q05",
+  "title": "Scanned image quotation",
+  "tags": [
+    "image",
+    "scan"
+  ],
+  "format": "png",
+  "channel": "EMAIL",
+  "subject": "quotation",
+  "body": "PFA",
+  "attachments": [
+    {
+      "filename": "scan_VKE221.png",
+      "content_type": "image/png"
+    }
+  ],
+  "context": {
+    "material_code": "BLT-B52",
+    "material_name": "V-Belt B-52",
+    "uom": "nos",
+    "quantity": 200,
+    "specification": "Classical V-belt B-52, oil resistant",
+    "required_by": "2026-12-15",
+    "supplier": "Vijay Kumar Enterprises"
+  },
+  "expected": {
+    "is_quotation": true,
+    "declined": false,
+    "header": {
+      "supplier_reference": "VKE/221",
+      "quote_date": "2026-11-26",
+      "valid_until": {
+        "any_of": [
+          "2026-12-11",
+          null
+        ]
+      },
+      "currency": {
+        "any_of": [
+          "INR",
+          null
+        ]
+      },
+      "delivery_days": 5,
+      "freight": {
+        "any_of": [
+          0,
+          null
+        ]
+      }
+    },
+    "items": [
+      {
+        "match": [
+          "b-52"
+        ],
+        "uom": {
+          "any_of": [
+            "nos",
+            "pcs"
+          ]
+        },
+        "quantity_offered": 200,
+        "unit_price": 182,
+        "tax_percent": 18,
+        "line_total": 36400,
+        "matches_requested_material": true
+      }
+    ]
+  }
+}

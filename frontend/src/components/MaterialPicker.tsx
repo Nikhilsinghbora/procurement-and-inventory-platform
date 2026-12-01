@@ -36,9 +36,9 @@ export function MaterialPicker({ value, onChange }: { value: Material | null; on
 
   if (value) {
     return (
-      <div className="flex items-center justify-between rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-sm">
+      <div className="flex items-center justify-between rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-sm">
         <span><span className="font-mono text-xs">{value.code}</span> {value.name} <span className="text-slate-500">({value.uom})</span></span>
-        <button type="button" className="text-xs text-indigo-600" onClick={() => onChange(null)}>change</button>
+        <button type="button" className="text-xs text-brand-600" onClick={() => onChange(null)}>change</button>
       </div>
     );
   }

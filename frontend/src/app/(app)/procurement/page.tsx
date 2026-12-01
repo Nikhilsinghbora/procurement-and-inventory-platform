@@ -31,7 +31,7 @@ export default function ProcurementPage() {
           <ul className="space-y-1 text-sm">
             {waiting.data.items.map((s) => (
               <li key={s.id}>
-                <span className="font-mono text-xs">{s.number}</span> {s.material.code} — short {fmtQty(s.quantity_short)} {s.material.uom} (<Link className="text-indigo-700" href={`/requisitions/${s.requisition_id}`}>{s.requisition_number}</Link>, {s.facility_code})
+                <span className="font-mono text-xs">{s.number}</span> {s.material.code} — short {fmtQty(s.quantity_short)} {s.material.uom} (<Link className="text-brand-700" href={`/requisitions/${s.requisition_id}`}>{s.requisition_number}</Link>, {s.facility_code})
               </li>
             ))}
           </ul>
@@ -39,20 +39,20 @@ export default function ProcurementPage() {
       )}
       <div className="mb-4 flex gap-1 border-b border-slate-200">
         {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-500"}`}>{label}</button>
+          <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500"}`}>{label}</button>
         ))}
       </div>
       <Alert>{reqs.error}</Alert>
       <Table head={["Requirement", "Material", "Requisitions", "Shortage", "To procure", "Window closes", "RFQ", "Status"]} empty={reqs.data?.items.length === 0}>
         {reqs.data?.items.map((r) => (
           <tr key={r.id}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/procurement/requirements/${r.id}`}>{r.number}</Link> <span className="text-xs text-slate-400">v{r.version}</span></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/procurement/requirements/${r.id}`}>{r.number}</Link> <span className="text-xs text-slate-400">v{r.version}</span></td>
             <td className={td}><span className="font-mono text-xs text-slate-500">{r.material.code}</span> {r.material.name}</td>
             <td className={td}>{r.line_count}{Number(r.waiting_demand) > 0 && <span className="ml-1 text-xs text-amber-700">+{fmtQty(r.waiting_demand)} waiting</span>}</td>
             <td className={td}>{fmtQty(r.shortage_quantity)} {r.material.uom}</td>
             <td className={`${td} font-medium`}>{fmtQty(r.procurement_quantity)}{r.adjusted_quantity !== null && <span className="ml-1 text-xs text-slate-400">(adjusted)</span>}</td>
             <td className={td}>{r.status === "COLLECTING" ? fmtDate(r.window_closes_at) : "—"}</td>
-            <td className={td}>{r.latest_rfq_number ? <Link className="text-indigo-700" href={`/rfqs/${r.latest_rfq_id}`}>{r.latest_rfq_number}</Link> : "—"}{r.rfq_revision_needed && <span className="ml-1 text-xs text-red-700">revise</span>}</td>
+            <td className={td}>{r.latest_rfq_number ? <Link className="text-brand-700" href={`/rfqs/${r.latest_rfq_id}`}>{r.latest_rfq_number}</Link> : "—"}{r.rfq_revision_needed && <span className="ml-1 text-xs text-red-700">revise</span>}</td>
             <td className={td}><StatusBadge s={r.status} /></td>
           </tr>
         ))}
@@ -64,12 +64,12 @@ export default function ProcurementPage() {
           <tr key={s.id}>
             <td className={`${td} font-mono text-xs`}>{s.number}</td>
             <td className={td}>{s.material.code}</td>
-            <td className={td}><Link className="text-indigo-700" href={`/requisitions/${s.requisition_id}`}>{s.requisition_number}</Link></td>
+            <td className={td}><Link className="text-brand-700" href={`/requisitions/${s.requisition_id}`}>{s.requisition_number}</Link></td>
             <td className={td}>{s.facility_code}</td>
             <td className={td}>{fmtQty(s.quantity_requested)}</td>
             <td className={td}>{fmtQty(s.available_at_creation)}</td>
             <td className={`${td} font-medium text-red-700`}>{fmtQty(s.quantity_short)} {s.material.uom}</td>
-            <td className={td}>{s.requirement_number ? <Link className="text-indigo-700" href={`/procurement/requirements/${s.requirement_id}`}>{s.requirement_number}</Link> : <span className="text-amber-700">waiting</span>}</td>
+            <td className={td}>{s.requirement_number ? <Link className="text-brand-700" href={`/procurement/requirements/${s.requirement_id}`}>{s.requirement_number}</Link> : <span className="text-amber-700">waiting</span>}</td>
           </tr>
         ))}
       </Table>

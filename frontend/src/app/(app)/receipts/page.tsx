@@ -35,7 +35,7 @@ function Receipts() {
       />
       <div className="mb-3 flex gap-1 text-sm">
         {TABS.map((t) => (
-          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
+          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
         ))}
       </div>
       <Table head={["Receipt", "PO", "Supplier", "Material", "Received", "Accepted", "Rejected", "Store", "Status", "Received at"]} empty={list.data?.items.length === 0}>
@@ -43,8 +43,8 @@ function Receipts() {
           const sum = (k: "quantity_received" | "quantity_accepted" | "quantity_rejected") => g.lines.reduce((s, l) => s + Number(l[k] ?? 0), 0);
           return (
             <tr key={g.id}>
-              <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/receipts/${g.id}`}>{g.number}</Link>{g.kind === "REPLACEMENT" && <Badge tone="amber">replacement</Badge>}</td>
-              <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/purchase-orders/${g.po_id}`}>{g.po_number}</Link></td>
+              <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/receipts/${g.id}`}>{g.number}</Link>{g.kind === "REPLACEMENT" && <Badge tone="amber">replacement</Badge>}</td>
+              <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/purchase-orders/${g.po_id}`}>{g.po_number}</Link></td>
               <td className={td}>{g.supplier.legal_name}</td>
               <td className={td}>{g.lines.map((l) => l.material.code).join(", ")}</td>
               <td className={td}>{fmtQty(sum("quantity_received"))}</td>

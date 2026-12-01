@@ -41,6 +41,7 @@ class UserOut(ORM):
     full_name: str
     employee_code: str | None
     is_active: bool
+    must_change_password: bool = False
     last_login_at: datetime | None
     roles: list[RoleBrief]
 
@@ -65,6 +66,17 @@ class UserUpdate(BaseModel):
 
 
 class PasswordReset(BaseModel):
+    new_password: str = Field(min_length=10, max_length=200)
+
+
+class ForgotPassword(BaseModel):
+    # Plain string: the answer is the same for any input, and existing accounts may use
+    # domains EmailStr rejects (e.g. *.local in dev).
+    email: str = Field(min_length=3, max_length=255)
+
+
+class PasswordResetWithToken(BaseModel):
+    token: str = Field(min_length=1, max_length=2000)
     new_password: str = Field(min_length=10, max_length=200)
 
 

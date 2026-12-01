@@ -45,6 +45,10 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     setToken(null);
     if (!window.location.pathname.startsWith("/login")) window.location.href = "/login";
   }
+  if (res.status === 403 && !window.location.pathname.startsWith("/change-password")) {
+    const peek = await res.clone().json().catch(() => ({}));
+    if (peek?.detail?.code === "password_change_required") window.location.href = "/change-password";
+  }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -67,7 +71,7 @@ export function newIdempotencyKey(): string {
 // ---- shared types ----
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number };
 export type Role = { code: string; name: string };
-export type Me = { id: number; email: string; full_name: string; roles: Role[]; permissions: string[] };
+export type Me = { id: number; email: string; full_name: string; roles: Role[]; permissions: string[]; must_change_password: boolean };
 export type Barcode = { id: number; barcode: string; symbology: string; source: string; is_primary: boolean; is_active: boolean };
 export type Material = {
   id: number; code: string; name: string; description: string | null; category: string; uom: string;
@@ -94,7 +98,7 @@ export type AuditEntry = {
   before: Record<string, unknown> | null; after: Record<string, unknown> | null; reason: string | null;
 };
 export type ImportReport = { dry_run: boolean; total_rows: number; created: number; skipped: Record<string, unknown>[]; errors: { row: number; error: string }[]; committed: boolean };
-export type User = { id: number; email: string; full_name: string; employee_code: string | null; is_active: boolean; last_login_at: string | null; roles: Role[] };
+export type User = { id: number; email: string; full_name: string; employee_code: string | null; is_active: boolean; must_change_password: boolean; last_login_at: string | null; roles: Role[] };
 
 // ---- Phase 2 ----
 export type UserBrief = { id: number; full_name: string };

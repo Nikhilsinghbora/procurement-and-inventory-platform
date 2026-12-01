@@ -16,7 +16,7 @@ export default function CreditNotesPage() {
       <PageHeader title="Credit notes" subtitle="Requested for rejected quantity the supplier will not replace; verified when the supplier's credit note matches." />
       <div className="mb-3 flex gap-1 text-sm">
         {[["Pending", true], ["All", false]].map(([l, v]) => (
-          <button key={String(l)} onClick={() => { setPending(v as boolean); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${pending === v ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{l}</button>
+          <button key={String(l)} onClick={() => { setPending(v as boolean); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${pending === v ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{l}</button>
         ))}
       </div>
       <Table head={["Credit note", "Supplier", "Invoice", "Line", "Qty", "Requested", "Received", "Supplier no.", "Status", "Requested at"]} empty={list.data?.items.length === 0}>
@@ -24,7 +24,7 @@ export default function CreditNotesPage() {
           <tr key={c.id}>
             <td className={`${td} font-mono text-xs`}>{c.number}</td>
             <td className={td}>{c.supplier.legal_name}</td>
-            <td className={td}><Link className="text-xs text-indigo-700" href={`/invoices/${c.invoice_id}`}>open invoice</Link></td>
+            <td className={td}><Link className="text-xs text-brand-700" href={`/invoices/${c.invoice_id}`}>open invoice</Link></td>
             <td className={td}>{c.po_line_no}</td>
             <td className={td}>{fmtQty(c.quantity)}</td>
             <td className={td}>{inr(c.amount_requested)}</td>

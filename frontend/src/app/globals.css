@@ -1,10 +1,32 @@
 @import "tailwindcss";
 
+/* Apex theme. "brand" is the deep teal from the design canvas; neutrals stay Tailwind slate. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #eef7f5;
+  --color-brand-100: #e3f1ee;
+  --color-brand-200: #bfe0d8;
+  --color-brand-300: #8cc7b9;
+  --color-brand-400: #3fa391;
+  --color-brand-500: #138a78;
+  --color-brand-600: #0b6b5d;
+  --color-brand-700: #08594d;
+  --color-brand-800: #06463c;
+  --color-brand-900: #04332c;
+  --color-ink: #14171c;
+  --color-canvas: #f5f6f8;
+}
+
 :root {
   color-scheme: light;
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
 }

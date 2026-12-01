@@ -39,7 +39,7 @@ export default function OrgPage() {
                   <span><span className="font-mono text-xs">{w.code}</span> {w.name}</span>
                   <span className="flex items-center gap-2">
                     {w.is_active ? <Badge tone="green">active</Badge> : <Badge>inactive</Badge>}
-                    {manage && <button className="text-xs text-slate-500 hover:text-indigo-600" onClick={() => toggleWh(w)}>{w.is_active ? "deactivate" : "activate"}</button>}
+                    {manage && <button className="text-xs text-slate-500 hover:text-brand-600" onClick={() => toggleWh(w)}>{w.is_active ? "deactivate" : "activate"}</button>}
                   </span>
                 </li>
               ))}

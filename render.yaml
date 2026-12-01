@@ -50,6 +50,9 @@ envVarGroups:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      # Public web address (Vercel), used in password-reset emails.
+      - key: FRONTEND_URL
+        sync: false
       # Outbound email is only logged until Apex picks a mail provider (then set smtp + SMTP_*).
       - key: EMAIL_BACKEND
         value: log

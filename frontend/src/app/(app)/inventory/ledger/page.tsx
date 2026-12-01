@@ -44,7 +44,7 @@ function Ledger() {
           <option value="">All types</option>
           {TYPES.map((t) => <option key={t}>{t}</option>)}
         </Select>
-        {materialId && <a href="/inventory/ledger" className="self-center text-xs text-indigo-600">clear material filter</a>}
+        {materialId && <a href="/inventory/ledger" className="self-center text-xs text-brand-600">clear material filter</a>}
       </div>
       <Alert>{rows.error || rev.error}</Alert>
       <Table head={["When", "Txn", "Type", "Material", "Wh", "Status", "Batch", "Qty", "Balance", "By", "Reason / ref", ""]} empty={rows.data?.items.length === 0}>

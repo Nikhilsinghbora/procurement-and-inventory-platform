@@ -91,7 +91,7 @@ export default function Dashboard() {
 function Stat({ label, value, href, tone }: { label: string; value: number | string; href: string; tone?: "amber" }) {
   return (
     <Link href={href}>
-      <Card className={`hover:border-indigo-300 ${tone === "amber" ? "border-amber-300 bg-amber-50" : ""}`}>
+      <Card className={`hover:border-brand-300 ${tone === "amber" ? "border-amber-300 bg-amber-50" : ""}`}>
         <div className="text-xs text-slate-500">{label}</div>
         <div className="mt-1 text-2xl font-semibold">{value}</div>
       </Card>

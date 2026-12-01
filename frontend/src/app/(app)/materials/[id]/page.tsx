@@ -50,7 +50,7 @@ export default function MaterialDetail({ params }: { params: Promise<{ id: strin
         <Card>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-700">Barcodes</h3>
-            {can("materials.write") && <button className="text-xs text-indigo-600" onClick={() => setAddingBc(true)}>+ add / generate</button>}
+            {can("materials.write") && <button className="text-xs text-brand-600" onClick={() => setAddingBc(true)}>+ add / generate</button>}
           </div>
           <Alert>{retire.error}</Alert>
           <ul className="space-y-1.5 text-sm">

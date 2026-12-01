@@ -23,7 +23,7 @@ export default function QuotationsPage() {
       <PageHeader title="Quotations" subtitle="Supplier quotations read from emails, WhatsApp and attachments. Nothing is used for purchasing until a person validates it." />
       <div className="mb-3 flex gap-1 text-sm">
         {TABS.map((t) => (
-          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
+          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
         ))}
       </div>
       <Table head={["Quotation", "Supplier", "Requirement", "Unit price", "Qty offered", "Valid until", "Checks", "Status", "Received"]} empty={q.data?.items.length === 0}>
@@ -33,9 +33,9 @@ export default function QuotationsPage() {
           const warnings = x.flags.filter((f) => f.severity === "warning").length;
           return (
             <tr key={x.id}>
-              <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/quotations/${x.id}`}>{x.number}</Link>{x.revision_no > 1 && <Badge tone="amber">rev {x.revision_no}</Badge>}</td>
+              <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/quotations/${x.id}`}>{x.number}</Link>{x.revision_no > 1 && <Badge tone="amber">rev {x.revision_no}</Badge>}</td>
               <td className={td}>{x.supplier.legal_name}<div className="text-xs text-slate-400">{x.supplier.code}</div></td>
-              <td className={td}><Link className="text-xs text-indigo-700" href={`/procurement/requirements/${x.requirement_id}`}>#{x.requirement_id}</Link></td>
+              <td className={td}><Link className="text-xs text-brand-700" href={`/procurement/requirements/${x.requirement_id}`}>#{x.requirement_id}</Link></td>
               <td className={td}>{x.declined ? <Badge tone="red">declined</Badge> : inr(it?.unit_price)}</td>
               <td className={td}>{fmtQty(it?.quantity_offered)}</td>
               <td className={td}>{x.valid_until ?? "—"}</td>

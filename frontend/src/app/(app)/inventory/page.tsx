@@ -32,7 +32,7 @@ export default function StockPage() {
             <td className={`${td} text-amber-700`}>{Number(r.quarantine) ? fmtQty(r.quarantine) : ""}</td>
             <td className={`${td} text-red-700`}>{Number(r.rejected) ? fmtQty(r.rejected) : ""}</td>
             <td className={`${td} text-red-700`}>{Number(r.damaged) ? fmtQty(r.damaged) : ""}</td>
-            <td className={td}><Link className="text-xs text-indigo-600" href={`/inventory/ledger?material_id=${r.material.id}&warehouse_id=${r.warehouse.id}`}>ledger →</Link></td>
+            <td className={td}><Link className="text-xs text-brand-600" href={`/inventory/ledger?material_id=${r.material.id}&warehouse_id=${r.warehouse.id}`}>ledger →</Link></td>
           </tr>
         ))}
       </Table>

@@ -76,7 +76,7 @@ export default function RequisitionDetail() {
             </div>
             {r.shortage.requirement_number ? (
               can("procurement.read")
-                ? <Link className="text-indigo-700" href={`/procurement/requirements/${r.shortage.requirement_id}`}>Procurement: {r.shortage.requirement_number} →</Link>
+                ? <Link className="text-brand-700" href={`/procurement/requirements/${r.shortage.requirement_id}`}>Procurement: {r.shortage.requirement_number} →</Link>
                 : <span className="text-slate-500">Procurement: {r.shortage.requirement_number}</span>
             ) : r.shortage.status === "OPEN" && <span className="text-amber-700">Waiting for procurement review</span>}
           </div>
@@ -144,7 +144,7 @@ export default function RequisitionDetail() {
 }
 
 function Qty({ label, v, u, tone }: { label: string; v: string; u: string; tone?: "indigo" | "green" | "red" }) {
-  const c = tone === "red" ? "text-red-700" : tone === "green" ? "text-emerald-700" : tone === "indigo" ? "text-indigo-700" : "";
+  const c = tone === "red" ? "text-red-700" : tone === "green" ? "text-emerald-700" : tone === "indigo" ? "text-brand-700" : "";
   return <Card><div className="text-xs text-slate-500">{label}</div><div className={`mt-1 text-xl font-semibold ${c}`}>{fmtQty(v)} <span className="text-sm font-normal text-slate-400">{u}</span></div></Card>;
 }
 
@@ -185,7 +185,7 @@ function IssuePanel({ r, onDone }: { r: Requisition; onDone: () => void }) {
   };
 
   return (
-    <Card className="border-indigo-200" >
+    <Card className="border-brand-200" >
       <div id="issue" className="mb-2 text-sm font-medium">Issue material</div>
       {!r.can_issue_now ? (
         <Alert kind="info">{Number(r.quantity_reserved) === 0 ? "Nothing reserved yet — waiting for stock." : "The requester asked to wait until the full quantity is available."}</Alert>

@@ -62,8 +62,8 @@ export default function SupplierPage() {
                   <td className={td}>{c.preferred_channel}</td>
                   <td className={td}><StatusBadge s={c.verification_status} />{c.verification_method && <div className="text-xs text-slate-400">{c.verification_method}</div>}</td>
                   <td className={`${td} space-x-2 whitespace-nowrap text-xs`}>
-                    {write && <button className="text-indigo-600" onClick={() => setModal({ contact: c })}>edit</button>}
-                    {can("suppliers.verify_contacts") && c.verification_status !== "VERIFIED" && <button className="text-indigo-600" onClick={() => setModal({ verify: c })}>verify</button>}
+                    {write && <button className="text-brand-600" onClick={() => setModal({ contact: c })}>edit</button>}
+                    {can("suppliers.verify_contacts") && c.verification_status !== "VERIFIED" && <button className="text-brand-600" onClick={() => setModal({ verify: c })}>verify</button>}
                   </td>
                 </tr>
               ))}
@@ -89,7 +89,7 @@ export default function SupplierPage() {
             <Table head={["RFQ", "Material", "Qty", "Channel", "Sent", "Response"]} empty={hist.data?.length === 0}>
               {hist.data?.map((h) => (
                 <tr key={h.rfq_id}>
-                  <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/rfqs/${h.rfq_id}`}>{h.number}</Link></td>
+                  <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/rfqs/${h.rfq_id}`}>{h.number}</Link></td>
                   <td className={td}>{h.material_code}</td><td className={td}>{fmtQty(h.quantity)}</td><td className={td}>{h.channel}</td>
                   <td className={td}>{fmtDate(h.sent_at)}</td><td className={td}><StatusBadge s={h.response_status} /></td>
                 </tr>

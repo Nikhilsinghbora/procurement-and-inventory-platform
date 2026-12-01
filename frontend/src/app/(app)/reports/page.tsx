@@ -36,7 +36,7 @@ function Reports() {
       />
       <div className="mb-4 flex flex-wrap gap-1 text-sm">
         {names.map((n) => (
-          <button key={n.name} onClick={() => router.replace(`/reports?r=${n.name}`)} className={`rounded-md px-3 py-1.5 ${current === n.name ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{n.title}</button>
+          <button key={n.name} onClick={() => router.replace(`/reports?r=${n.name}`)} className={`rounded-md px-3 py-1.5 ${current === n.name ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{n.title}</button>
         ))}
       </div>
       <Alert>{list.error || report.error || dlError}</Alert>
@@ -74,7 +74,7 @@ function Kpi({ k }: { k: Report["kpis"][number] }) {
   const tone = k.tone ? tones[k.tone] : "";
   const value = k.unit === "INR" ? inr(k.value) : k.value;
   const body = (
-    <Card className={`h-full ${k.href ? "hover:border-indigo-300" : ""} ${tone}`}>
+    <Card className={`h-full ${k.href ? "hover:border-brand-300" : ""} ${tone}`}>
       <div className="text-xs text-slate-500">{k.label}</div>
       <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
     </Card>
@@ -86,7 +86,7 @@ function Cell({ c, row }: { c: ReportColumn; row: Report["tables"][number]["rows
   const v = row[c.key];
   if (c.type.startsWith("link:")) {
     const href = c.type.slice(5).replace(/\{(\w+)\}/g, (_, f) => String(row[f] ?? ""));
-    return <Link className="text-indigo-700" href={href}>{String(v ?? "—")}</Link>;
+    return <Link className="text-brand-700" href={href}>{String(v ?? "—")}</Link>;
   }
   if (v === null || v === undefined || v === "") return <span className="text-slate-300">—</span>;
   switch (c.type) {

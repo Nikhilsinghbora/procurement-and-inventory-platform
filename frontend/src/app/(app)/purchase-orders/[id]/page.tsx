@@ -52,7 +52,7 @@ export default function PoPage() {
         {p.send_status && <span className="text-slate-500">Dispatch: <StatusBadge s={p.send_status} /> {p.send_channel} {p.sent_at && `· ${fmtDate(p.sent_at)}`}</span>}
         {p.send_error && <span className="text-red-700">{p.send_error}</span>}
         {p.terms_intact ? <Badge tone="green">terms locked · integrity verified</Badge> : <Badge tone="red">terms integrity check FAILED</Badge>}
-        <Link className="text-indigo-700" href={`/approvals/${p.proposal_id}`}>Approval →</Link>
+        <Link className="text-brand-700" href={`/approvals/${p.proposal_id}`}>Approval →</Link>
       </div>
       {p.send_status === "MANUAL" && p.status === "ISSUED" && <div className="mb-4"><Alert kind="info">This supplier has no email contact. Send the PO via {p.send_channel} (use “Message” or “Print”), then click “Mark as sent”.</Alert></div>}
       {p.status === "CANCELLED" && <div className="mb-4"><Alert>Cancelled {fmtDate(p.cancelled_at)}: {p.cancel_reason}</Alert></div>}
@@ -251,8 +251,8 @@ function ReceivingView({ r }: { r: PoReceiving }) {
           </tr>
         ))}
       </Table>
-      {r.receipts.length > 0 && <div className="text-sm">Receipts: {r.receipts.map((g) => <Link key={g.id} className="mr-3 font-mono text-xs text-indigo-700" href={`/receipts/${g.id}`}>{g.number} <StatusBadge s={g.status} /></Link>)}</div>}
-      {r.cases.length > 0 && <div className="text-sm">Replacement cases: {r.cases.map((c) => <Link key={c.id} className="mr-3 font-mono text-xs text-indigo-700" href={`/replacements/${c.id}`}>{c.number} <StatusBadge s={c.status} /></Link>)}</div>}
+      {r.receipts.length > 0 && <div className="text-sm">Receipts: {r.receipts.map((g) => <Link key={g.id} className="mr-3 font-mono text-xs text-brand-700" href={`/receipts/${g.id}`}>{g.number} <StatusBadge s={g.status} /></Link>)}</div>}
+      {r.cases.length > 0 && <div className="text-sm">Replacement cases: {r.cases.map((c) => <Link key={c.id} className="mr-3 font-mono text-xs text-brand-700" href={`/replacements/${c.id}`}>{c.number} <StatusBadge s={c.status} /></Link>)}</div>}
     </Card>
   );
 }

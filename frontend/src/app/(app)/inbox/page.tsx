@@ -20,7 +20,7 @@ export default function InboxPage() {
       <PageHeader title="Supplier inbox" subtitle="Replies from unknown or unverified senders wait here until a person confirms who sent them. A company name in the message is not proof of identity." />
       <div className="mb-4 flex gap-1 border-b border-slate-200">
         {([["verify", "Needs verification"], ["unlinked", "Not linked to an RFQ"], ["all", "All messages"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-500"}`}>{l}{k === "verify" && list.data && tab === "verify" ? ` (${list.data.total})` : ""}</button>
+          <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500"}`}>{l}{k === "verify" && list.data && tab === "verify" ? ` (${list.data.total})` : ""}</button>
         ))}
       </div>
       <Alert>{list.error}</Alert>
@@ -28,8 +28,8 @@ export default function InboxPage() {
         items={list.data?.items ?? []}
         actions={(c) => (
           <div className="flex gap-3 text-xs">
-            {["UNKNOWN", "UNVERIFIED_CONTACT"].includes(c.identity_status) && can("suppliers.verify_contacts") && <button className="text-indigo-600" onClick={() => setRouting(c)}>verify sender…</button>}
-            {c.direction === "INBOUND" && !c.rfq_id && c.supplier && can("rfq.manage") && <button className="text-indigo-600" onClick={() => setLinking(c)}>link to RFQ…</button>}
+            {["UNKNOWN", "UNVERIFIED_CONTACT"].includes(c.identity_status) && can("suppliers.verify_contacts") && <button className="text-brand-600" onClick={() => setRouting(c)}>verify sender…</button>}
+            {c.direction === "INBOUND" && !c.rfq_id && c.supplier && can("rfq.manage") && <button className="text-brand-600" onClick={() => setLinking(c)}>link to RFQ…</button>}
           </div>
         )}
       />

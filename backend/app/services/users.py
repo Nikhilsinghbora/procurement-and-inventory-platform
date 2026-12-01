@@ -1,13 +1,24 @@
-from datetime import UTC, datetime
+import logging
+from datetime import UTC, datetime, timedelta
 
+import jwt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import Conflict, DomainError, NotFound
 from app.core.rbac import R
-from app.core.security import hash_password, verify_password
-from app.models import Permission, Role, User
-from app.services import audit
+from app.core.security import (
+    create_reset_token,
+    decode_reset_token,
+    hash_password,
+    password_fingerprint,
+    verify_password,
+)
+from app.models import AuditLog, Permission, Role, User
+from app.services import audit, messaging
+
+log = logging.getLogger(__name__)
 
 USER_FIELDS = ["email", "full_name", "employee_code", "is_active", "role_codes"]
 MIN_PASSWORD = 10
@@ -51,6 +62,7 @@ def create(
     password: str,
     role_codes: list[str],
     employee_code: str | None = None,
+    must_change_password: bool = False,
 ) -> User:
     _check_password(password)
     if get_by_email(db, email) is not None:
@@ -65,6 +77,7 @@ def create(
         full_name=full_name.strip(),
         employee_code=employee_code,
         password_hash=hash_password(password),
+        must_change_password=must_change_password,
         roles=_roles(db, role_codes),
     )
     db.add(user)
@@ -147,6 +160,7 @@ def reset_password(db: Session, *, actor: User, user_id: int, new_password: str)
         raise NotFound("user_not_found", "User not found")
     user.password_hash = hash_password(new_password)
     user.token_version += 1
+    user.must_change_password = True  # the admin knows it, so it is only temporary
     audit.record(
         db, actor=actor, action="user.reset_password", entity_type="user", entity_id=user.id
     )
@@ -157,10 +171,81 @@ def change_own_password(db: Session, *, user: User, current: str, new: str) -> N
     if not verify_password(current, user.password_hash):
         raise DomainError("wrong_password", "Current password is incorrect")
     _check_password(new)
+    if verify_password(new, user.password_hash):
+        raise DomainError("same_password", "Choose a password different from the current one")
     user.password_hash = hash_password(new)
     user.token_version += 1
+    user.must_change_password = False
     audit.record(
         db, actor=user, action="user.change_password", entity_type="user", entity_id=user.id
+    )
+    db.commit()
+
+
+RESET_REQUEST_COOLDOWN = timedelta(minutes=2)
+
+
+def request_password_reset(db: Session, email: str) -> None:
+    """Email a reset link if the address belongs to an active user. Says nothing either way,
+    so the endpoint can't be used to find out who has an account."""
+    user = get_by_email(db, email)
+    if user is None or not user.is_active:
+        return
+    recent = db.execute(
+        select(AuditLog.id).where(
+            AuditLog.action == "auth.password_reset_requested",
+            AuditLog.entity_type == "user",
+            AuditLog.entity_id == str(user.id),
+            AuditLog.occurred_at > datetime.now(UTC) - RESET_REQUEST_COOLDOWN,
+        )
+    ).first()
+    if recent:  # one email per cooldown window: no mailbox flooding
+        return
+    s = get_settings()
+    token = create_reset_token(user.id, user.password_hash)
+    link = f"{s.frontend_url.rstrip('/')}/reset-password?token={token}"
+    body = (
+        f"Hello {user.full_name},\n\n"
+        "Someone (hopefully you) asked to reset the password for your Apex account.\n"
+        f"Choose a new password here within {s.password_reset_minutes} minutes:\n\n{link}\n\n"
+        "If you didn't ask for this, ignore this email; your password stays the same.\n"
+    )
+    audit.record(
+        db,
+        actor=None,
+        action="auth.password_reset_requested",
+        entity_type="user",
+        entity_id=user.id,
+    )
+    db.commit()
+    try:
+        messaging.send_email(user.email, "Reset your Apex password", body)
+    except messaging.SendError:
+        log.exception("password reset email to user %s failed", user.id)
+        return
+    if s.email_backend == "log" and s.environment != "production":
+        log.info("password reset link for %s (dev only): %s", user.email, link)
+
+
+def reset_password_with_token(db: Session, token: str, new: str) -> None:
+    invalid = DomainError("invalid_reset_link", "This reset link is invalid or has expired")
+    try:
+        payload = decode_reset_token(token)
+        user = db.get(User, int(payload["sub"]))
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise invalid from None
+    if (
+        user is None
+        or not user.is_active
+        or payload.get("fp") != password_fingerprint(user.password_hash)
+    ):
+        raise invalid
+    _check_password(new)
+    user.password_hash = hash_password(new)
+    user.token_version += 1  # signs out every existing session
+    user.must_change_password = False
+    audit.record(
+        db, actor=user, action="auth.password_reset", entity_type="user", entity_id=user.id
     )
     db.commit()
 

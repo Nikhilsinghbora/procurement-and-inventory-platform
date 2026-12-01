@@ -30,7 +30,7 @@ export default function SuppliersPage() {
           const verified = s.contacts.filter((c) => c.verification_status === "VERIFIED").length;
           return (
             <tr key={s.id}>
-              <td className={td}><Link href={`/suppliers/${s.id}`} className="font-mono text-xs text-indigo-700">{s.code}</Link></td>
+              <td className={td}><Link href={`/suppliers/${s.id}`} className="font-mono text-xs text-brand-700">{s.code}</Link></td>
               <td className={td}>{s.legal_name}{s.trade_name && <span className="text-slate-400"> ({s.trade_name})</span>}</td>
               <td className={td}>{(() => { const r = rating.get(s.id); return r ? <><GradeBadge g={r.effective_grade} overridden={r.overridden} title={r.override?.reason} />{r.effective_score && <span className="ml-1 text-xs text-slate-400">{r.effective_score}</span>}</> : "—"; })()}</td>
               <td className={td}>{s.city ?? "—"}</td>

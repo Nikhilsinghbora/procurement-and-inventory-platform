@@ -43,8 +43,8 @@ export default function RfqPage() {
       <Alert>{act.error}</Alert>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge s={r.status} />
-        <Link className="text-indigo-700" href={`/procurement/requirements/${r.requirement_id}`}>Requirement v{r.requirement_version} →</Link>
-        {r.revision_of_id && <Link className="text-indigo-700" href={`/rfqs/${r.revision_of_id}`}>Revision of earlier RFQ →</Link>}
+        <Link className="text-brand-700" href={`/procurement/requirements/${r.requirement_id}`}>Requirement v{r.requirement_version} →</Link>
+        {r.revision_of_id && <Link className="text-brand-700" href={`/rfqs/${r.revision_of_id}`}>Revision of earlier RFQ →</Link>}
         {r.sent_at && <span className="text-slate-500">Sent {fmtDate(r.sent_at)}</span>}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -54,17 +54,17 @@ export default function RfqPage() {
               const overdue = x.response_status === "AWAITING" && x.follow_up_due_at && new Date(x.follow_up_due_at) < new Date();
               return (
                 <tr key={x.id}>
-                  <td className={td}><Link className="text-indigo-700" href={`/suppliers/${x.supplier.id}`}>{x.supplier.legal_name}</Link></td>
+                  <td className={td}><Link className="text-brand-700" href={`/suppliers/${x.supplier.id}`}>{x.supplier.legal_name}</Link></td>
                   <td className={td}>{x.contact?.name ?? "—"}{x.contact && x.contact.verification_status !== "VERIFIED" && <Badge tone="amber">unverified</Badge>}<div className="text-xs text-slate-400">{x.channel === "EMAIL" ? x.contact?.email : x.channel === "WHATSAPP" ? x.contact?.whatsapp : x.contact?.phone}</div></td>
                   <td className={td}>{x.channel}</td>
                   <td className={td}><StatusBadge s={x.send_status} />{x.send_error && <div className="text-xs text-red-600">{x.send_error}</div>}<div className="text-xs text-slate-400">{fmtDate(x.sent_at)}</div></td>
                   <td className={`${td} text-xs ${overdue ? "text-red-700" : "text-slate-500"}`}>{r.status === "SENT" && x.response_status === "AWAITING" ? <>{fmtDate(x.follow_up_due_at)}<div>{x.reminder_count} reminder(s)</div></> : "—"}</td>
                   <td className={td}><StatusBadge s={x.response_status} /><div className="text-xs text-slate-400">{fmtDate(x.responded_at)}</div></td>
                   <td className={`${td} space-y-1 whitespace-nowrap text-xs`}>
-                    <button className="block text-indigo-600" onClick={() => setModal({ preview: x })}>message</button>
-                    {manage && r.status === "SENT" && ["MANUAL", "FAILED"].includes(x.send_status) && <button className="block text-indigo-600" onClick={() => { const n = prompt(`Confirm the RFQ was sent to ${x.supplier.legal_name} via ${x.channel}. Note:`); if (n !== null) call(`/rfqs/${id}/recipients/${x.id}/mark-sent`, { note: n }); }}>mark sent</button>}
-                    {manage && r.status === "SENT" && x.response_status === "AWAITING" && x.send_status === "SENT" && <button className="block text-indigo-600" onClick={() => call(`/rfqs/${id}/recipients/${x.id}/remind`)}>remind</button>}
-                    {manage && r.status === "SENT" && <button className="block text-indigo-600" onClick={() => setModal({ respond: x })}>record reply</button>}
+                    <button className="block text-brand-600" onClick={() => setModal({ preview: x })}>message</button>
+                    {manage && r.status === "SENT" && ["MANUAL", "FAILED"].includes(x.send_status) && <button className="block text-brand-600" onClick={() => { const n = prompt(`Confirm the RFQ was sent to ${x.supplier.legal_name} via ${x.channel}. Note:`); if (n !== null) call(`/rfqs/${id}/recipients/${x.id}/mark-sent`, { note: n }); }}>mark sent</button>}
+                    {manage && r.status === "SENT" && x.response_status === "AWAITING" && x.send_status === "SENT" && <button className="block text-brand-600" onClick={() => call(`/rfqs/${id}/recipients/${x.id}/remind`)}>remind</button>}
+                    {manage && r.status === "SENT" && <button className="block text-brand-600" onClick={() => setModal({ respond: x })}>record reply</button>}
                   </td>
                 </tr>
               );
@@ -174,24 +174,24 @@ function QuotesCard({ rfq, comms, quotes, onOpen }: { rfq: Rfq; comms: Communica
     <Card className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="text-sm font-medium">Quotations</div>
-        <Link className="text-xs text-indigo-700" href={`/procurement/requirements/${rfq.requirement_id}/compare`}>Compare →</Link>
+        <Link className="text-xs text-brand-700" href={`/procurement/requirements/${rfq.requirement_id}/compare`}>Compare →</Link>
       </div>
       <Alert>{act.error}</Alert>
       {quotes.length === 0 && readable.length === 0 && <p className="text-sm text-slate-400">No quotations yet.</p>}
       {quotes.map((q) => (
         <div key={q.id} className="flex items-center justify-between text-sm">
-          <span><Link className="font-mono text-xs text-indigo-700" href={`/quotations/${q.id}`}>{q.number}</Link> {q.supplier.legal_name} {q.revision_no > 1 && <Badge tone="amber">rev {q.revision_no}</Badge>}</span>
+          <span><Link className="font-mono text-xs text-brand-700" href={`/quotations/${q.id}`}>{q.number}</Link> {q.supplier.legal_name} {q.revision_no > 1 && <Badge tone="amber">rev {q.revision_no}</Badge>}</span>
           <span className="flex items-center gap-2">{q.items[0]?.unit_price && <span className="text-xs">{inr(q.items[0].unit_price)}</span>}<StatusBadge s={q.status} /></span>
         </div>
       ))}
       {can("quotations.manage") && readable.map((c) => (
-        <div key={c.id} className="flex items-center justify-between rounded bg-indigo-50 px-2 py-1 text-sm">
+        <div key={c.id} className="flex items-center justify-between rounded bg-brand-50 px-2 py-1 text-sm">
           <span>{c.supplier!.legal_name}: {c.attachments.length > 0 ? `${c.attachments.length} attachment(s)` : (c.body ?? "").slice(0, 60)}</span>
-          <button className="text-xs font-medium text-indigo-700" disabled={act.busy} onClick={() => extract(c.id)}>Read as quotation</button>
+          <button className="text-xs font-medium text-brand-700" disabled={act.busy} onClick={() => extract(c.id)}>Read as quotation</button>
         </div>
       ))}
       {can("quotations.manage") && rfq.status !== "DRAFT" && (
-        <div className="pt-1 text-xs text-slate-500">Enter a quotation manually for: {rfq.recipients.map((x) => <button key={x.id} className="mr-2 text-indigo-700" disabled={act.busy} onClick={() => manual(x.supplier.id)}>{x.supplier.code}</button>)}</div>
+        <div className="pt-1 text-xs text-slate-500">Enter a quotation manually for: {rfq.recipients.map((x) => <button key={x.id} className="mr-2 text-brand-700" disabled={act.busy} onClick={() => manual(x.supplier.id)}>{x.supplier.code}</button>)}</div>
       )}
     </Card>
   );

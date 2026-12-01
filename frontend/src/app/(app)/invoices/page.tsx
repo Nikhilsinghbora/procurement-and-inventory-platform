@@ -31,16 +31,16 @@ export default function InvoicesPage() {
       />
       <div className="mb-3 flex gap-1 text-sm">
         {TABS.map((x) => (
-          <button key={x.key} onClick={() => { setTab(x.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === x.key ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{x.label}</button>
+          <button key={x.key} onClick={() => { setTab(x.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === x.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{x.label}</button>
         ))}
       </div>
       <Table head={["Invoice", "Supplier inv. no.", "Supplier", "PO", "Stated total", "Payable", "Disputed", "Approved", "Paid", "Status"]} empty={list.data?.items.length === 0}>
         {list.data?.items.map((i) => (
           <tr key={i.id}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/invoices/${i.id}`}>{i.number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/invoices/${i.id}`}>{i.number}</Link></td>
             <td className={td}>{i.supplier_invoice_no}<div className="text-xs text-slate-400">{i.invoice_date}</div></td>
             <td className={td}>{i.supplier.legal_name}</td>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/purchase-orders/${i.po_id}`}>{i.po_number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/purchase-orders/${i.po_id}`}>{i.po_number}</Link></td>
             <td className={td}>{inr(i.stated_total)}</td>
             <td className={td}>{inr(i.payable_total)}</td>
             <td className={`${td} ${Number(i.disputed_total) > 0 ? "font-medium text-red-700" : ""}`}>{inr(i.disputed_total)}</td>

@@ -27,8 +27,8 @@ export default function ReceiptPage() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge s={r.status} />
-        <Link className="text-indigo-700" href={`/purchase-orders/${r.po_id}`}>PO →</Link>
-        {r.replacement_case_id && <Link className="text-indigo-700" href={`/replacements/${r.replacement_case_id}`}>Replacement case →</Link>}
+        <Link className="text-brand-700" href={`/purchase-orders/${r.po_id}`}>PO →</Link>
+        {r.replacement_case_id && <Link className="text-brand-700" href={`/replacements/${r.replacement_case_id}`}>Replacement case →</Link>}
         <span className="text-slate-500">Received by {r.received_by_name} · {fmtDate(r.received_at)}{r.supplier_delivery_ref && ` · DC ${r.supplier_delivery_ref}`}{r.vehicle_ref && ` · vehicle ${r.vehicle_ref}`}</span>
       </div>
       {r.status === "CANCELLED" && <div className="mb-4"><Alert>Cancelled: {r.cancel_reason}</Alert></div>}
@@ -60,7 +60,7 @@ export default function ReceiptPage() {
               {r.inspection.notes && <p>{r.inspection.notes}</p>}
               {Object.entries(r.inspection.checks).map(([k, v]) => <div key={k} className="text-xs"><span className="text-slate-500">{k}:</span> {String(v)}</div>)}
               {r.inspection.evidence.map((e) => (
-                <button key={e.id} className="block text-left text-indigo-700 hover:underline" onClick={() => downloadFile(`/inspection-evidence/${e.id}`, e.filename)}>{e.filename} <span className="text-xs text-slate-400">sha256 {e.sha256.slice(0, 10)}…</span></button>
+                <button key={e.id} className="block text-left text-brand-700 hover:underline" onClick={() => downloadFile(`/inspection-evidence/${e.id}`, e.filename)}>{e.filename} <span className="text-xs text-slate-400">sha256 {e.sha256.slice(0, 10)}…</span></button>
               ))}
               <p className="text-xs text-slate-400">Inspection results are final. Rejected quantity opened a replacement/refund case.</p>
             </Card>

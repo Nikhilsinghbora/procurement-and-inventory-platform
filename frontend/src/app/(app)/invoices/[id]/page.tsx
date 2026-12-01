@@ -46,7 +46,7 @@ export default function InvoicePage() {
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge s={i.status} /> <span>Payment: <StatusBadge s={i.payment_status} /></span>
         {r?.procurement_status && <span className="text-slate-500">PO delivery status: <StatusBadge s={r.procurement_status} /></span>}
-        <Link className="text-indigo-700" href={`/purchase-orders/${i.po_id}`}>PO →</Link>
+        <Link className="text-brand-700" href={`/purchase-orders/${i.po_id}`}>PO →</Link>
       </div>
       {rejected && <Alert>Rejected: {i.rejected_reason}</Alert>}
       {r?.lines && (
@@ -74,7 +74,7 @@ export default function InvoicePage() {
                 <td className={`${td} ${Number(l.discrepancy_pre_tax) > 0 ? "text-red-700" : ""}`}>{inr(l.discrepancy_pre_tax)}</td>
                 <td className={`${td} text-xs`}>
                   {l.disputes.map((d, k) => <div key={k} className="text-red-700">{REASON[d.reason] ?? d.reason}: {fmtQty(d.quantity)} · {inr(d.amount)}</div>)}
-                  {can("invoices.manage") && Number(l.credit_note_eligible_quantity) > 0 && !rejected && <button className="mt-1 block text-indigo-700" onClick={() => setModal({ cn: l.po_line_no })}>request credit note</button>}
+                  {can("invoices.manage") && Number(l.credit_note_eligible_quantity) > 0 && !rejected && <button className="mt-1 block text-brand-700" onClick={() => setModal({ cn: l.po_line_no })}>request credit note</button>}
                 </td>
               </tr>
             ))}
@@ -105,7 +105,7 @@ export default function InvoicePage() {
             <div key={c.id} className="text-sm">
               <span className="font-mono text-xs">{c.number}</span> line {c.po_line_no}: {fmtQty(c.quantity)} → {inr(c.amount_requested)} <StatusBadge s={c.status} />
               {c.amount_received && <div className="text-xs text-slate-500">Supplier {c.supplier_credit_note_no}: {inr(c.amount_received)}</div>}
-              {can("invoices.manage") && ["REQUESTED", "RECEIVED"].includes(c.status) && <button className="ml-2 text-xs text-indigo-700" onClick={() => setModal({ record: c })}>record supplier credit note</button>}
+              {can("invoices.manage") && ["REQUESTED", "RECEIVED"].includes(c.status) && <button className="ml-2 text-xs text-brand-700" onClick={() => setModal({ record: c })}>record supplier credit note</button>}
             </div>
           ))}
         </Card>

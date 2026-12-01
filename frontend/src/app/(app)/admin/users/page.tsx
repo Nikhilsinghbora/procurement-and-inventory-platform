@@ -21,10 +21,10 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users & roles" actions={manage && tab === "users" && <Button onClick={() => setEditing("new")}>New user</Button>} />
+      <PageHeader title="Users & roles" subtitle="Apex has no self sign-up. Add each person here; their role decides what they see and can approve." actions={manage && tab === "users" && <Button onClick={() => setEditing("new")}>New user</Button>} />
       <div className="mb-4 flex gap-1 border-b border-slate-200">
         {(["users", "roles"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-2 text-sm capitalize ${tab === t ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-500"}`}>{t === "roles" ? "Role permissions" : "Users"}</button>
+          <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-2 text-sm capitalize ${tab === t ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500"}`}>{t === "roles" ? "Role permissions" : "Users"}</button>
         ))}
       </div>
       {tab === "users" ? (
@@ -38,9 +38,9 @@ export default function UsersPage() {
                 <td className={td}>{u.email}</td>
                 <td className={td}>{u.employee_code ?? "—"}</td>
                 <td className={td}><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r.code} tone="indigo">{r.name}</Badge>)}</div></td>
-                <td className={td}>{u.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Inactive</Badge>}</td>
+                <td className={td}>{!u.is_active ? <Badge tone="red">Inactive</Badge> : u.must_change_password ? <Badge tone="amber">Must change password</Badge> : <Badge tone="green">Active</Badge>}</td>
                 <td className={`${td} text-xs text-slate-500`}>{fmtDate(u.last_login_at)}</td>
-                <td className={td}>{manage && <button className="text-xs text-indigo-600" onClick={() => setEditing(u)}>edit</button>}</td>
+                <td className={td}>{manage && <button className="text-xs text-brand-600" onClick={() => setEditing(u)}>edit</button>}</td>
               </tr>
             ))}
           </Table>
@@ -70,7 +70,7 @@ function UserModal({ user, roles, onClose, onSaved }: { user: User | null; roles
   const resetPw = async () => {
     if (!user) return;
     const ok = await run(async () => { await api(`/users/${user.id}/reset-password`, { body: { new_password: newPw } }); return true; });
-    if (ok) { setNewPw(""); alert("Password reset. The user's existing sessions were signed out."); }
+    if (ok) { setNewPw(""); alert("Password reset. Their existing sessions were signed out, and they must choose a new password at next sign-in."); }
   };
   const toggle = (c: string) => setRoleCodes((r) => (r.includes(c) ? r.filter((x) => x !== c) : [...r, c]));
 
@@ -83,7 +83,7 @@ function UserModal({ user, roles, onClose, onSaved }: { user: User | null; roles
         {!user && (
           <>
             <Field label="Employee code"><Input value={f.employee_code} onChange={(e) => setF({ ...f, employee_code: e.target.value })} /></Field>
-            <Field label="Initial password" hint="At least 10 characters"><Input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={10} /></Field>
+            <Field label="Temporary password" hint="At least 10 characters. Share it with them privately; they must replace it at first sign-in."><Input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={10} /></Field>
           </>
         )}
         <Field label="Roles">
@@ -101,8 +101,9 @@ function UserModal({ user, roles, onClose, onSaved }: { user: User | null; roles
       </form>
       {user && (
         <Card className="mt-4">
-          <div className="mb-2 text-sm font-medium">Reset password</div>
-          <div className="flex gap-2"><Input type="password" placeholder="New password (min 10)" value={newPw} onChange={(e) => setNewPw(e.target.value)} /><Button variant="secondary" disabled={busy || newPw.length < 10} onClick={resetPw}>Reset</Button></div>
+          <div className="mb-1 text-sm font-semibold">Reset password</div>
+          <p className="mb-2 text-xs text-slate-500">Sets a temporary password they must change at next sign-in. Users can also reset their own from the sign-in page.</p>
+          <div className="flex gap-2"><Input type="password" placeholder="Temporary password (min 10)" value={newPw} onChange={(e) => setNewPw(e.target.value)} /><Button variant="secondary" disabled={busy || newPw.length < 10} onClick={resetPw}>Reset</Button></div>
         </Card>
       )}
     </Modal>

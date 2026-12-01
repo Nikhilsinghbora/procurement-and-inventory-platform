@@ -79,8 +79,8 @@ export function SupplierPerformance({ sid }: { sid: number }) {
       )}
 
       {p.explanation && (
-        <div className="mt-3 rounded-md border border-indigo-100 bg-indigo-50/50 p-3 text-sm">
-          <div className="mb-1 text-xs font-medium text-indigo-800">{p.explanation.source === "AI" ? `AI explanation (${p.explanation.ai_model})` : "Explanation"} · {fmtDate(p.explanation.created_at)}{p.explanation.performance_id !== l?.id && " · for an earlier snapshot"}</div>
+        <div className="mt-3 rounded-md border border-brand-100 bg-brand-50/50 p-3 text-sm">
+          <div className="mb-1 text-xs font-medium text-brand-800">{p.explanation.source === "AI" ? `AI explanation (${p.explanation.ai_model})` : "Explanation"} · {fmtDate(p.explanation.created_at)}{p.explanation.performance_id !== l?.id && " · for an earlier snapshot"}</div>
           <p>{p.explanation.explanation.summary}</p>
           {p.explanation.explanation.strengths.length > 0 && <ul className="mt-1 list-disc pl-5 text-emerald-800">{p.explanation.explanation.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul>}
           {p.explanation.explanation.concerns.length > 0 && <ul className="mt-1 list-disc pl-5 text-amber-800">{p.explanation.explanation.concerns.map((x, i) => <li key={i}>{x}</li>)}</ul>}
@@ -89,7 +89,7 @@ export function SupplierPerformance({ sid }: { sid: number }) {
       )}
 
       <div className="mt-3 flex gap-4 text-xs">
-        <button className="text-indigo-600" onClick={() => setShowHist(!showHist)}>{showHist ? "Hide" : "Show"} rating history ({p.history.length} snapshots, {p.overrides.length} override entries)</button>
+        <button className="text-brand-600" onClick={() => setShowHist(!showHist)}>{showHist ? "Hide" : "Show"} rating history ({p.history.length} snapshots, {p.overrides.length} override entries)</button>
       </div>
       {showHist && (
         <div className="mt-2 space-y-3">

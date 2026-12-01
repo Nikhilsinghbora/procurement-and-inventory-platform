@@ -62,12 +62,12 @@ export default function RequirementPage() {
         <StatusBadge s={req.status} />
         {req.status === "COLLECTING" && <span className="text-amber-700">Collecting demand until {fmtDate(req.window_closes_at)} ({left}). New shortages for {req.material.code} join automatically.</span>}
         {req.status === "CANCELLED" && <span className="text-slate-500">Cancelled: {req.cancel_reason}</span>}
-        {(rfqs.data?.items.length ?? 0) > 0 && <Link className="font-medium text-indigo-700" href={`/procurement/requirements/${id}/compare`}>Quotations, comparison & recommendation →</Link>}
+        {(rfqs.data?.items.length ?? 0) > 0 && <Link className="font-medium text-brand-700" href={`/procurement/requirements/${id}/compare`}>Quotations, comparison & recommendation →</Link>}
       </div>
       {req.rfq_revision_needed && <div className="mb-4"><Alert>Quantity changed since {req.latest_rfq_number} was sent ({fmtQty(req.latest_rfq_quantity)} → {fmtQty(req.procurement_quantity)} {u}). Review quotations and issue a revised RFQ if needed.</Alert></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card><div className="text-xs text-slate-500">Net shortage (live)</div><div className="mt-1 text-xl font-semibold">{fmtQty(req.shortage_quantity)} <span className="text-sm text-slate-400">{u}</span></div></Card>
-        <Card><div className="text-xs text-slate-500">To procure</div><div className="mt-1 text-xl font-semibold text-indigo-700">{fmtQty(req.procurement_quantity)} <span className="text-sm text-slate-400">{u}</span></div>{req.adjustment_reason && <div className="text-xs text-slate-500">Adjusted: {req.adjustment_reason}</div>}</Card>
+        <Card><div className="text-xs text-slate-500">To procure</div><div className="mt-1 text-xl font-semibold text-brand-700">{fmtQty(req.procurement_quantity)} <span className="text-sm text-slate-400">{u}</span></div>{req.adjustment_reason && <div className="text-xs text-slate-500">Adjusted: {req.adjustment_reason}</div>}</Card>
         <Card><div className="text-xs text-slate-500">Requisitions linked</div><div className="mt-1 text-xl font-semibold">{req.line_count}</div></Card>
         <Card><div className="text-xs text-slate-500">Waiting (after window)</div><div className={`mt-1 text-xl font-semibold ${Number(req.waiting_demand) > 0 ? "text-amber-700" : ""}`}>{fmtQty(req.waiting_demand)}</div></Card>
       </div>
@@ -76,7 +76,7 @@ export default function RequirementPage() {
       <Table head={["Requisition", "Plant", "Requested by", "Needed by", "Priority", "Shortage", "Short now", "Joined"]} empty={req.lines.length === 0}>
         {req.lines.map((l) => (
           <tr key={l.id} className={l.active ? "" : "opacity-50"}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/requisitions/${l.requisition_id}`}>{l.requisition_number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/requisitions/${l.requisition_id}`}>{l.requisition_number}</Link></td>
             <td className={td}>{l.facility_code}</td>
             <td className={td}>{l.requested_by}</td>
             <td className={td}>{l.required_by}</td>
@@ -92,7 +92,7 @@ export default function RequirementPage() {
       <Table head={["RFQ", "Qty", "Suppliers", "Responses", "Due", "Status"]} empty={rfqs.data?.items.length === 0}>
         {rfqs.data?.items.map((q) => (
           <tr key={q.id}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/rfqs/${q.id}`}>{q.number}</Link>{q.revision_of_id && <Badge tone="amber">revision</Badge>}</td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/rfqs/${q.id}`}>{q.number}</Link>{q.revision_of_id && <Badge tone="amber">revision</Badge>}</td>
             <td className={td}>{fmtQty(q.quantity)} {u}</td>
             <td className={td}>{q.recipients.length}</td>
             <td className={td}>{q.recipients.filter((x) => x.response_status === "RESPONDED").length}</td>
@@ -108,7 +108,7 @@ export default function RequirementPage() {
           <Table head={["PO", "Supplier", "Total", "Status"]}>
             {pos.data!.items.map((p) => (
               <tr key={p.id}>
-                <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/purchase-orders/${p.id}`}>{p.number}</Link></td>
+                <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/purchase-orders/${p.id}`}>{p.number}</Link></td>
                 <td className={td}>{p.supplier.legal_name}</td>
                 <td className={td}>{inr(p.total)}</td>
                 <td className={td}><StatusBadge s={p.status} /></td>
@@ -209,7 +209,7 @@ function CreateRfq({ req, revisionOf, onClose }: { req: RequirementDetail; revis
                 )}
               </div>
             ))}
-            {sug.data?.length === 0 && <p className="text-sm text-slate-400">No active supplier is mapped to this material. <Link className="text-indigo-700" href="/suppliers">Map one in Suppliers</Link>.</p>}
+            {sug.data?.length === 0 && <p className="text-sm text-slate-400">No active supplier is mapped to this material. <Link className="text-brand-700" href="/suppliers">Map one in Suppliers</Link>.</p>}
           </div>
         </Field>
         <Field label="Notes to suppliers (optional)"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>

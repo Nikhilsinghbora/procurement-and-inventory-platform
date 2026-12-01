@@ -47,7 +47,7 @@ export default function MaterialsPage() {
       <Table head={["Code", "Name", "Category", "UoM", "Primary barcode", "Status"]} empty={list.data?.items.length === 0}>
         {list.data?.items.map((m) => (
           <tr key={m.id} className="hover:bg-slate-50">
-            <td className={td}><Link href={`/materials/${m.id}`} className="font-mono text-indigo-700 hover:underline">{m.code}</Link></td>
+            <td className={td}><Link href={`/materials/${m.id}`} className="font-mono text-brand-700 hover:underline">{m.code}</Link></td>
             <td className={td}>{m.name}</td>
             <td className={td}>{m.category}</td>
             <td className={td}>{m.uom}</td>
@@ -103,7 +103,7 @@ function CreateMaterial({ open, onClose, onCreated }: { open: boolean; onClose: 
                 <Input placeholder="e.g. SS304" value={s.v} onChange={(e) => setSpecs(specs.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)))} />
               </div>
             ))}
-            <button type="button" className="text-xs text-indigo-600" onClick={() => setSpecs([...specs, { k: "", v: "" }])}>+ add specification</button>
+            <button type="button" className="text-xs text-brand-600" onClick={() => setSpecs([...specs, { k: "", v: "" }])}>+ add specification</button>
           </div>
         </Field>
         <Field label="Existing barcode" hint="Leave blank to generate a system barcode">

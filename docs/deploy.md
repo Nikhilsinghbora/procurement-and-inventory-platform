@@ -56,6 +56,10 @@ four services. `SEED_DEMO` is `false`: demo users share a published password.
 2. Environment variable `API_ORIGIN` = the Render API URL (no trailing slash), for Production and
    Preview. It is baked in at build time; the build fails on purpose if it is missing.
 3. Deploy, open the URL, sign in with the bootstrap admin, change its password, and create users.
+   Each new user gets a temporary password from you and must choose their own at first sign-in.
+4. Back on Render, set `FRONTEND_URL` in the `apex-backend` group to the Vercel URL, so
+   password-reset emails link to the right site. "Forgot password?" emails only go out once
+   `EMAIL_BACKEND=smtp` and the `SMTP_*` values point at a real mail provider.
 
 ## 4. After the first deploy
 

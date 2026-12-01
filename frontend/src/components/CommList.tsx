@@ -11,7 +11,7 @@ export function CommList({ items, actions }: { items: Communication[]; actions?:
   return (
     <ol className="space-y-2">
       {items.map((c) => (
-        <li key={c.id} className={`rounded-md border bg-white p-3 text-sm ${c.direction === "INBOUND" ? "border-l-4 border-l-emerald-400" : "border-l-4 border-l-indigo-300"} border-slate-200`}>
+        <li key={c.id} className={`rounded-md border bg-white p-3 text-sm ${c.direction === "INBOUND" ? "border-l-4 border-l-emerald-400" : "border-l-4 border-l-brand-300"} border-slate-200`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase text-slate-500">{c.direction === "INBOUND" ? "⬅ in" : "➡ out"} · {c.channel} · {c.kind.replaceAll("_", " ").toLowerCase()}</span>
@@ -28,7 +28,7 @@ export function CommList({ items, actions }: { items: Communication[]; actions?:
           {c.identity_note && c.direction === "INBOUND" && <div className="mt-1 text-xs text-slate-500">Identity: {c.identity_note}</div>}
           {c.attachments.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-2">
-              {c.attachments.map((a) => <button key={a.id} onClick={() => downloadAttachment(a)} className="rounded bg-slate-100 px-2 py-0.5 text-xs text-indigo-700">📎 {a.filename} ({Math.ceil(a.size_bytes / 1024)} KB)</button>)}
+              {c.attachments.map((a) => <button key={a.id} onClick={() => downloadAttachment(a)} className="rounded bg-slate-100 px-2 py-0.5 text-xs text-brand-700">📎 {a.filename} ({Math.ceil(a.size_bytes / 1024)} KB)</button>)}
             </div>
           )}
           {actions && <div className="mt-2">{actions(c)}</div>}

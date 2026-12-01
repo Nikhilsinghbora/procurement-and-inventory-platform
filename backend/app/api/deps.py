@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,13 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 DB = Annotated[Session, Depends(get_db)]
 
 
-def get_current_user(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> User:
+# While an admin-set (temporary) password is in use, only these endpoints answer.
+PASSWORD_CHANGE_ALLOWED = {"/api/v1/auth/me", "/api/v1/auth/change-password"}
+
+
+def get_current_user(
+    request: Request, db: DB, token: Annotated[str, Depends(oauth2_scheme)]
+) -> User:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired credentials",
@@ -31,6 +37,11 @@ def get_current_user(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> U
     user = db.get(User, user_id)
     if user is None or not user.is_active or user.token_version != token_version:
         raise unauthorized
+    if user.must_change_password and request.url.path not in PASSWORD_CHANGE_ALLOWED:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            {"code": "password_change_required", "message": "Choose a new password to continue"},
+        )
     return user
 
 

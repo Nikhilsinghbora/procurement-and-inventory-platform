@@ -7,7 +7,7 @@ type AuthCtx = {
   me: Me | null;
   loading: boolean;
   can: (perm: string) => boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<Me | null>;
   logout: () => void;
 };
 
@@ -17,16 +17,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadMe = useCallback(async () => {
+  const loadMe = useCallback(async (): Promise<Me | null> => {
     if (!getToken()) {
       setMe(null);
       setLoading(false);
-      return;
+      return null;
     }
     try {
-      setMe(await api<Me>("/auth/me"));
+      const m = await api<Me>("/auth/me");
+      setMe(m);
+      return m;
     } catch {
       setMe(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -43,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api<{ access_token: string }>("/auth/login", { form });
     setToken(res.access_token);
     setLoading(true);
-    await loadMe();
+    return loadMe();
   };
 
   const logout = () => {

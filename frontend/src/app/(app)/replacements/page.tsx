@@ -23,14 +23,14 @@ export default function ReplacementsPage() {
       <PageHeader title="Replacements & refunds" subtitle="One case per quality rejection. Replacement-pending quantity is not stock: it is never available until it arrives and passes inspection." />
       <div className="mb-3 flex gap-1 text-sm">
         {TABS.map((t) => (
-          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
+          <button key={t.key} onClick={() => { setTab(t.key); setOffset(0); }} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>{t.label}</button>
         ))}
       </div>
       <Table head={["Case", "PO", "Supplier", "Material", "Rejected", "Replaced", "Outstanding", "Resolution", "Deadline", "Status", "Opened"]} empty={list.data?.items.length === 0}>
         {list.data?.items.map((c) => (
           <tr key={c.id}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/replacements/${c.id}`}>{c.number}</Link></td>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/purchase-orders/${c.po_id}`}>{c.po_number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/replacements/${c.id}`}>{c.number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/purchase-orders/${c.po_id}`}>{c.po_number}</Link></td>
             <td className={td}>{c.supplier.legal_name}</td>
             <td className={td}>{c.material.code}</td>
             <td className={td}>{fmtQty(c.quantity_rejected)}</td>

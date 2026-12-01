@@ -40,7 +40,7 @@ export default function ProposalPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge s={x.status} />
         <span>Level {x.required_level} approval required</span>
-        <Link className="text-indigo-700" href={`/procurement/requirements/${x.requirement_id}/compare`}>Comparison →</Link>
+        <Link className="text-brand-700" href={`/procurement/requirements/${x.requirement_id}/compare`}>Comparison →</Link>
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
@@ -57,7 +57,7 @@ export default function ProposalPage() {
             {x.lines.map((l) => (
               <tr key={l.id}>
                 <td className={td}>{l.supplier.legal_name}<div className="text-xs text-slate-400">{l.supplier.code}</div></td>
-                <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/quotations/${l.quotation_id}`}>view</Link></td>
+                <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/quotations/${l.quotation_id}`}>view</Link></td>
                 <td className={td}>{fmtQty(l.quantity)} {u}</td>
                 <td className={td}>{inr(l.unit_price)}</td>
                 <td className={td}>{fmtQty(l.tax_percent)}%</td>
@@ -106,7 +106,7 @@ export default function ProposalPage() {
           {x.purchase_orders.length > 0 && (
             <Card className="space-y-1 text-sm">
               <div className="font-medium">Purchase orders</div>
-              {x.purchase_orders.map((po) => <div key={po.id}><Link className="font-mono text-indigo-700" href={`/purchase-orders/${po.id}`}>{po.number}</Link> · {po.supplier} <StatusBadge s={po.status} /></div>)}
+              {x.purchase_orders.map((po) => <div key={po.id}><Link className="font-mono text-brand-700" href={`/purchase-orders/${po.id}`}>{po.number}</Link> · {po.supplier} <StatusBadge s={po.status} /></div>)}
             </Card>
           )}
         </div>

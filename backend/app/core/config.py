@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     # Background jobs: run Celery tasks inline (tests / no broker).
     celery_eager: bool = False
 
+    # Public URL of the web app: links in emails (password reset) point here.
+    frontend_url: str = "http://localhost:3000"
+    password_reset_minutes: int = 30
+
     # Outbound email (RFQs, reminders). "log" records only; "smtp" sends.
     email_backend: str = "log"
     smtp_host: str = "localhost"

@@ -113,8 +113,8 @@ export default function QuotationPage() {
         <StatusBadge s={d.status} />
         {d.revision_no > 1 && <Badge tone="amber">revision {d.revision_no}</Badge>}
         <span className="text-slate-500">{d.extraction_method === "AI" ? `Read by AI (${d.extraction_model ?? "model"})` : "Entered manually"} · {fmtDate(d.created_at)}</span>
-        <Link className="text-indigo-700" href={`/procurement/requirements/${d.requirement_id}/compare`}>Comparison →</Link>
-        {d.rfq_id && <Link className="text-indigo-700" href={`/rfqs/${d.rfq_id}`}>RFQ →</Link>}
+        <Link className="text-brand-700" href={`/procurement/requirements/${d.requirement_id}/compare`}>Comparison →</Link>
+        {d.rfq_id && <Link className="text-brand-700" href={`/rfqs/${d.rfq_id}`}>RFQ →</Link>}
       </div>
       {d.status === "EXTRACTING" && <div className="mb-4"><Alert kind="info">AI is reading the supplier’s documents… this page refreshes automatically.</Alert></div>}
       {d.extraction_error && <div className="mb-4"><Alert kind="info">{d.extraction_error}</Alert></div>}
@@ -201,7 +201,7 @@ export default function QuotationPage() {
             <div className="font-medium">Original documents</div>
             {d.documents.length === 0 && <p className="text-sm text-slate-400">No attachment — values come from the message text or manual entry.</p>}
             {d.documents.map((doc) => (
-              <button key={doc.id} onClick={() => downloadAttachment(doc.attachment)} className="block text-left text-sm text-indigo-700 hover:underline">
+              <button key={doc.id} onClick={() => downloadAttachment(doc.attachment)} className="block text-left text-sm text-brand-700 hover:underline">
                 {doc.attachment.filename} <span className="text-xs text-slate-400">({Math.round(doc.attachment.size_bytes / 1024)} KB · sha256 {doc.attachment.sha256.slice(0, 10)}…)</span>
               </button>
             ))}

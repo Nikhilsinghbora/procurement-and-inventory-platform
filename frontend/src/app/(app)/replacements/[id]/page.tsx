@@ -42,8 +42,8 @@ export default function CasePage() {
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge s={x.status} />
         {x.deadline && x.status === "REPLACEMENT_PENDING" && <span className={x.escalated_at ? "text-red-700" : "text-slate-600"}>Due {x.deadline}{x.escalated_at && " — overdue, escalated"}</span>}
-        <Link className="text-indigo-700" href={`/purchase-orders/${x.po_id}`}>PO →</Link>
-        {x.shortfall_requirement_id && <Link className="text-indigo-700" href={`/procurement/requirements/${x.shortfall_requirement_id}`}>Linked re-procurement requirement →</Link>}
+        <Link className="text-brand-700" href={`/purchase-orders/${x.po_id}`}>PO →</Link>
+        {x.shortfall_requirement_id && <Link className="text-brand-700" href={`/procurement/requirements/${x.shortfall_requirement_id}`}>Linked re-procurement requirement →</Link>}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {[["Rejected", x.quantity_rejected], ["Replaced (accepted)", x.quantity_replaced], ["Outstanding", x.quantity_outstanding], ["Written off", x.quantity_written_off], ["Returned to supplier", x.quantity_returned]].map(([k, v]) => (
@@ -61,7 +61,7 @@ export default function CasePage() {
           {mine.length > 0 && (
             <Card className="space-y-1 text-sm">
               <div className="font-medium">Replacement deliveries</div>
-              {mine.map((g) => <div key={g.id}><Link className="font-mono text-xs text-indigo-700" href={`/receipts/${g.id}`}>{g.number}</Link> · {fmtQty(g.lines[0]?.quantity_received)} {u} · <StatusBadge s={g.status} /></div>)}
+              {mine.map((g) => <div key={g.id}><Link className="font-mono text-xs text-brand-700" href={`/receipts/${g.id}`}>{g.number}</Link> · {fmtQty(g.lines[0]?.quantity_received)} {u} · <StatusBadge s={g.status} /></div>)}
             </Card>
           )}
         </div>

@@ -48,6 +48,7 @@ def create_user(db: DB, actor: Annotated[User, Depends(require(P.USERS_MANAGE))]
         password=body.password,
         role_codes=body.role_codes,
         employee_code=body.employee_code,
+        must_change_password=True,  # the admin chose it: the user replaces it at first sign-in
     )
 
 

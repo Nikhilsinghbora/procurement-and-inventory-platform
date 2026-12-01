@@ -41,7 +41,7 @@ export default function RequisitionsPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
         <div className="flex gap-1">
           {tabs.map(([k, label]) => (
-            <button key={k} onClick={() => { setTab(k); setOffset(0); }} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-500"}`}>{label}</button>
+            <button key={k} onClick={() => { setTab(k); setOffset(0); }} className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500"}`}>{label}</button>
           ))}
         </div>
         <Input placeholder="Search number / material…" value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} className="mb-2 max-w-xs" />
@@ -50,7 +50,7 @@ export default function RequisitionsPage() {
       <Table head={["Number", "Material", "Store", "Requested", "Reserved", "Issued", "Short", "Needed by", "Priority", "Status", ""]} empty={data?.items.length === 0}>
         {data?.items.map((r) => (
           <tr key={r.id}>
-            <td className={td}><Link className="font-mono text-xs text-indigo-700" href={`/requisitions/${r.id}`}>{r.number}</Link></td>
+            <td className={td}><Link className="font-mono text-xs text-brand-700" href={`/requisitions/${r.id}`}>{r.number}</Link></td>
             <td className={td}><span className="font-mono text-xs text-slate-500">{r.material.code}</span> {r.material.name}</td>
             <td className={td}>{r.warehouse.code}</td>
             <td className={td}>{fmtQty(r.quantity_requested)} {r.material.uom}</td>
@@ -60,7 +60,7 @@ export default function RequisitionsPage() {
             <td className={td}>{r.required_by}</td>
             <td className={td}><StatusBadge s={r.priority} /></td>
             <td className={td}><StatusBadge s={r.status} /></td>
-            <td className={td}>{r.can_issue_now && can("requisitions.issue") && <Link href={`/requisitions/${r.id}#issue`} className="text-xs text-indigo-600">issue</Link>}</td>
+            <td className={td}>{r.can_issue_now && can("requisitions.issue") && <Link href={`/requisitions/${r.id}#issue`} className="text-xs text-brand-600">issue</Link>}</td>
           </tr>
         ))}
       </Table>

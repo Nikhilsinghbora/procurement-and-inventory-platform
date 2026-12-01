@@ -25,7 +25,7 @@ export default function MovementsPage() {
       <PageHeader title="Inventory movements" subtitle="Material issue and goods receipt are posted from requisitions (Phase 2) and purchase orders (Phase 4)." />
       <div className="mb-4 flex gap-1 border-b border-slate-200">
         {tabs.map((t) => (
-          <button key={t.kind} onClick={() => setKind(t.kind)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${kind === t.kind ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-700"}`}>{t.label}</button>
+          <button key={t.kind} onClick={() => setKind(t.kind)} className={`-mb-px border-b-2 px-3 py-2 text-sm ${kind === t.kind ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-500 hover:text-slate-700"}`}>{t.label}</button>
         ))}
       </div>
       <MovementForm key={kind} kind={kind} help={tab.help} />

@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from fastapi import FastAPI, Request
@@ -137,5 +138,15 @@ def create_app() -> FastAPI:
 
     return app
 
+
+# uvicorn configures only its own loggers; without this, the app's INFO lines (emails sent
+# with the log backend, password-reset links in dev) are dropped.
+for _name in ("app", "apex"):
+    _log = logging.getLogger(_name)
+    if not _log.handlers:
+        _h = logging.StreamHandler()
+        _h.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+        _log.addHandler(_h)
+        _log.setLevel(logging.INFO)
 
 app = create_app()
